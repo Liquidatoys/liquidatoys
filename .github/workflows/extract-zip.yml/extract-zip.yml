@@ -1,0 +1,35 @@
+name: Extract ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extraer ZIP y verificar contenido
+        run: |
+          ls -la
+          test -f liquidatoys-production.zip || (echo "No se encontro liquidatoys-production.zip" && exit 1)
+          unzip -o liquidatoys-production.zip
+          if [ -d "liquidatoys-production" ]; then
+            rsync -a --exclude='liquidatoys-production.zip' liquidatoys-production/ ./
+            rm -rf liquidatoys-production
+          fi
+          rm -f liquidatoys-production.zip
+          rm -f .env.local
+          echo "--- Verificacion ---"
+          test -f src/app/admin/categorias/page.tsx && echo "OK: existe src/app/admin/categorias/page.tsx" || (echo "FALTA src/app/admin/categorias/page.tsx" && exit 1)
+          grep -q "Categorías" src/app/admin/layout.tsx && echo "OK: layout contiene Categorías" || (echo "FALTA Categorías en layout" && exit 1)
+          git status --short
+      - name: Confirmar cambios en main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "Sin cambios que confirmar" || git commit -m "Actualiza liquidatoys: sección Categorías en el admin"
+          git push
