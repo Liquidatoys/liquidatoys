@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 import { fmtMXN, discountPct } from '@/lib/money';
 import ProductCard from '@/components/ProductCard';
 import AddToCart from './AddToCart';
+import Gallery from './Gallery';
 export default async function Producto({ params }: { params: { id: string } }) {
   const { data: p } = await supabase.from('products').select('*,product_images(image_url),product_variants(*),categories(name)').eq('slug', params.id).eq('is_active', true).single();
   if (!p) notFound();
@@ -10,8 +11,7 @@ export default async function Producto({ params }: { params: { id: string } }) {
   const { data: rel } = await supabase.from('products').select('id,name,slug,price,compare_at_price,stock,is_demo,product_images(image_url)').eq('is_active', true).eq('category_id', p.category_id).neq('id', p.id).gt('stock', 0).limit(4);
   return (<main className="max-w-7xl mx-auto px-4 py-6">
     <div className="grid md:grid-cols-2 gap-8">
-      <div><img src={p.product_images?.[0]?.image_url ?? 'https://placehold.co/800x800/D92332/FFFFFF?text=liquidatoys'} alt={p.name} className="w-full rounded-2xl bg-white" />
-        <div className="flex gap-2 mt-2">{(p.product_images ?? []).slice(1).map((im: any, i: number) => <img key={i} src={im.image_url} alt="" className="w-20 h-20 rounded-xl object-cover bg-white" />)}</div></div>
+      <Gallery images={(p.product_images ?? []).map((im: any) => im.image_url)} name={p.name} />
       <div>
         {p.is_demo && <span className="bg-black text-white text-xs px-2 py-1 rounded-full">Producto DEMO</span>}
         <h1 className="text-3xl font-black mt-2">{p.name}</h1>
