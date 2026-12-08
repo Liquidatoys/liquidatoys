@@ -73,14 +73,14 @@ async function createProduct(fd: FormData) {
       })),
     );
   }
-  revalidatePath('/admin/productos');
+  revalidatePath('/admin/productos'); revalidatePath('/'); revalidatePath('/catalogo');
 }
 async function toggleProduct(fd: FormData) {
   'use server';
   const id = String(fd.get('id'));
   const active = String(fd.get('active')) === 'true';
   await supabaseAdmin().from('products').update({ is_active: !active }).eq('id', id);
-  revalidatePath('/admin/productos');
+  revalidatePath('/admin/productos'); revalidatePath('/'); revalidatePath('/catalogo');
 }
 async function deleteProduct(fd: FormData) {
   'use server';
@@ -88,9 +88,9 @@ async function deleteProduct(fd: FormData) {
   // Las fotos y variantes se borran en cascada; los pedidos ya hechos
   // conservan el nombre y precio guardados al momento de la venta.
   await supabaseAdmin().from('products').delete().eq('id', id);
-  revalidatePath('/admin/productos');
+  revalidatePath('/admin/productos'); revalidatePath('/'); revalidatePath('/catalogo');
 }
-async function deleteDemo() { 'use server'; await supabaseAdmin().from('products').delete().eq('is_demo', true); revalidatePath('/admin/productos'); }
+async function deleteDemo() { 'use server'; await supabaseAdmin().from('products').delete().eq('is_demo', true); revalidatePath('/admin/productos'); revalidatePath('/'); revalidatePath('/catalogo'); }
 export default async function AdminProductos() {
   const db = supabaseAdmin();
   const { data: products } = await db.from('products').select('id,name,price,compare_at_price,cost_price,stock,is_active,is_demo,sku').order('created_at', { ascending: false });
