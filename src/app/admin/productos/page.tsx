@@ -75,7 +75,21 @@ async function createProduct(fd: FormData) {
   }
   revalidatePath('/admin/productos');
 }
-async function toggleActive(id: string, active: boolean) { 'use server'; await supabaseAdmin().from('products').update({ is_active: !active }).eq('id', id); revalidatePath('/admin/productos'); }
+async function toggleProduct(fd: FormData) {
+  'use server';
+  const id = String(fd.get('id'));
+  const active = String(fd.get('active')) === 'true';
+  await supabaseAdmin().from('products').update({ is_active: !active }).eq('id', id);
+  revalidatePath('/admin/productos');
+}
+async function deleteProduct(fd: FormData) {
+  'use server';
+  const id = String(fd.get('id'));
+  // Las fotos y variantes se borran en cascada; los pedidos ya hechos
+  // conservan el nombre y precio guardados al momento de la venta.
+  await supabaseAdmin().from('products').delete().eq('id', id);
+  revalidatePath('/admin/productos');
+}
 async function deleteDemo() { 'use server'; await supabaseAdmin().from('products').delete().eq('is_demo', true); revalidatePath('/admin/productos'); }
 export default async function AdminProductos() {
   const db = supabaseAdmin();
@@ -100,9 +114,14 @@ export default async function AdminProductos() {
       <button className="btn-primary">Crear producto</button>
     </form>
     <p className="text-xs text-gray-500 mt-2">Hasta 3 fotos por producto: se suben a Supabase Storage (bucket público product-images, se crea solo la primera vez) o se guarda la URL que pegues. En la ficha del producto el comprador puede deslizar, usar las flechas ‹ › o tocar las miniaturas para ver la siguiente o la anterior. Sin foto, el producto usa la imagen genérica de liquidatoys.</p>
-    <div className="card mt-4 overflow-x-auto"><table className="w-full text-sm"><thead><tr className="text-left border-b"><th className="p-3">Producto</th><th>Venta</th><th>Costo</th><th>Margen</th><th>Stock</th><th>Estado</th></tr></thead><tbody>
-      {(products ?? []).map(p => <tr key={p.id} className="border-b"><td className="p-3">{p.name} {p.is_demo && <span className="bg-black text-white text-[10px] px-1 rounded">DEMO</span>}</td><td>{fmtMXN(Number(p.price))}</td><td>{fmtMXN(Number(p.cost_price))}</td><td>{fmtMXN(Number(p.price) - Number(p.cost_price))}</td><td>{p.stock}</td><td>{p.is_active ? 'Activo' : 'Inactivo'}</td></tr>)}
+    <div className="card mt-4 overflow-x-auto"><table className="w-full text-sm"><thead><tr className="text-left border-b"><th className="p-3">Producto</th><th>Venta</th><th>Costo</th><th>Margen</th><th>Stock</th><th>Estado</th><th>Acción</th></tr></thead><tbody>
+      {(products ?? []).map(p => <tr key={p.id} className="border-b"><td className="p-3">{p.name} {p.is_demo && <span className="bg-black text-white text-[10px] px-1 rounded">DEMO</span>}</td><td>{fmtMXN(Number(p.price))}</td><td>{fmtMXN(Number(p.cost_price))}</td><td>{fmtMXN(Number(p.price) - Number(p.cost_price))}</td><td>{p.stock}</td><td>{p.is_active ? 'Activo' : 'Inactivo'}</td>
+      <td className="p-3"><div className="flex gap-2">
+        <form action={toggleProduct}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="active" value={String(p.is_active)} /><button className="bg-gray-200 px-2 py-1 rounded-lg text-xs">{p.is_active ? 'Desactivar' : 'Activar'}</button></form>
+        <form action={deleteProduct}><input type="hidden" name="id" value={p.id} /><button className="bg-[#D92332] text-white px-2 py-1 rounded-lg text-xs">Eliminar</button></form>
+      </div></td></tr>)}
     </tbody></table></div>
+    <p className="text-xs text-gray-500 mt-2">Eliminar borra el producto de la tienda y sus fotos. Si ese producto ya se vendió, el pedido guarda el nombre y el precio de cuando se vendió, así que el historial no se pierde.</p>
     <p className="text-xs text-gray-500 mt-2">Editar precio/stock/categoría completo se hace con la misma tabla en Supabase o ampliando este CRUD; la creación, desactivación y borrado de DEMO ya están operativos. Para editar un producto, usa Supabase Dashboard &gt; Table Editor &gt; products.</p>
   </div>);
 }
