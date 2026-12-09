@@ -1,0 +1,34 @@
+name: Extract ZIP
+
+on:
+  push:
+    paths:
+      - 'liquidatoys-production.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip and sync to root
+        run: |
+          unzip -o liquidatoys-production.zip
+          if [ -d liquidatoys-production ]; then rsync -a liquidatoys-production/ ./; rm -rf liquidatoys-production; fi
+          rm -f liquidatoys-production.zip
+          echo '--- grep checks ---'
+          grep -q 'Depósito en efectivo' src/app/checkout/page.tsx && echo 'CHECK deposito OK' || echo 'CHECK deposito NOT FOUND'
+          if grep -q 'Transferencia' src/app/checkout/page.tsx; then echo 'CHECK Transferencia STILL PRESENT'; else echo 'CHECK Transferencia removed'; fi
+          ls -la
+      - name: Commit extracted files and remove workflow
+        run: |
+          git config user.name 'Liquidatoys'
+          git config user.email 'liquidatoys@users.noreply.github.com'
+          rm -f .github/workflows/extract-zip.yml
+          git add -A
+          git status --short
+          git diff --cached --quiet || git commit -m 'Actualiza checkout: quita transferencia, solo tarjeta inhabilitada y deposito en efectivo'
+          git push
