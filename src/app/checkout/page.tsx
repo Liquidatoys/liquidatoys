@@ -2,11 +2,11 @@
 import { useState } from 'react';
 import { getCart, clearCart } from '@/lib/cart';
 import CopyText from '@/components/CopyText';
-import { TRANSFER_BANK, TRANSFER_CLABE, CASH_ACCOUNT, CASH_ACCOUNT_NAME, CASH_PLACES } from '@/lib/payment-details';
+import { CASH_ACCOUNT, CASH_ACCOUNT_NAME, CASH_PLACES } from '@/lib/payment-details';
 
 export default function Checkout() {
   const [f, setF] = useState({ full_name: '', email: '', phone: '', postal_code: '', state: '', city: '', neighborhood: '', street: '', exterior: '', interior: '', notes: '', coupon: '' });
-  const [paymentMethod, setPaymentMethod] = useState<'transferencia' | 'efectivo'>('transferencia');
+  const [paymentMethod, setPaymentMethod] = useState<'efectivo'>('efectivo');
   const [msg, setMsg] = useState(''); const [loading, setLoading] = useState(false);
   const set = (k: string) => (e: any) => setF({ ...f, [k]: e.target.value });
   async function submit(e: React.FormEvent) {
@@ -47,14 +47,6 @@ export default function Checkout() {
             <input type="radio" name="payment_method" disabled className="mt-1" />
             <span><b className="text-gray-500">💳 Con tarjeta</b><br /><span className="text-sm text-gray-500">Crédito o débito por Mercado Pago.</span><br /><span className="text-sm font-black text-gray-600">TEMPORALMENTE NO DISPONIBLE</span><br /><span className="text-sm text-gray-500">Estamos trabajando para solucionarlo.</span></span>
           </div>
-          <label className={`flex gap-3 p-3 rounded-xl border-2 cursor-pointer ${paymentMethod === 'transferencia' ? 'border-[#D92332] bg-red-50' : 'border-gray-200 bg-white'}`}>
-            <input type="radio" name="payment_method" checked={paymentMethod === 'transferencia'} onChange={() => setPaymentMethod('transferencia')} className="mt-1" />
-            <span><b>🏦 Transferencia</b><br /><span className="text-sm text-gray-600">Por SPEI a cuenta {TRANSFER_BANK}. Al confirmar el pedido te mostramos la CLABE.</span>
-              {paymentMethod === 'transferencia' && (
-                <span className="block mt-2 bg-white p-2 rounded-lg text-sm">CLABE {TRANSFER_BANK}: <b>{TRANSFER_CLABE}</b> <CopyText text={TRANSFER_CLABE} /></span>
-              )}
-            </span>
-          </label>
           <label className={`flex gap-3 p-3 rounded-xl border-2 cursor-pointer ${paymentMethod === 'efectivo' ? 'border-[#D92332] bg-red-50' : 'border-gray-200 bg-white'}`}>
             <input type="radio" name="payment_method" checked={paymentMethod === 'efectivo'} onChange={() => setPaymentMethod('efectivo')} className="mt-1" />
             <span><b>🏪 Depósito en efectivo</b><br /><span className="text-sm text-gray-600">En {CASH_PLACES.join(', ')}, a cuenta {CASH_ACCOUNT_NAME}. Al confirmar el pedido te mostramos el número de cuenta.</span>
@@ -66,7 +58,7 @@ export default function Checkout() {
         </div>
       </div>
       {msg && <p className="bg-red-100 text-red-800 p-3 rounded-xl">{msg}</p>}
-      <button disabled={loading} className="btn-primary">{loading ? 'Creando pedido…' : paymentMethod === 'transferencia' ? 'Confirmar pedido y ver datos de transferencia' : 'Confirmar pedido y ver datos para depósito'}</button>
+      <button disabled={loading} className="btn-primary">{loading ? 'Creando pedido…' : 'Confirmar pedido y ver datos para depósito'}</button>
       <p className="text-xs text-gray-500">Tu pedido queda pendiente hasta que verifiquemos tu pago en el banco. En el admin se marca pagado solo después de verificarlo, nunca solo por crear el pedido.</p>
     </form></main>);
 }
