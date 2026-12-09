@@ -4,28 +4,23 @@ import { priceCart } from '@/lib/cart-totals';
 
 // POST /api/checkout — crea el pedido con totales recalculados en servidor,
 // verifica stock y descuenta inventario. NUNCA marca pagado aquí.
+// Pagos manuales: transferencia SPEI a Inbursa y depósito en efectivo a
+// Claro Pay Inbursa. El pago con tarjeta (Mercado Pago) está temporalmente
+// no disponible, así que no se crea preferencia de Mercado Pago.
 export async function POST(req: Request) {
   try {
     const b = await req.json();
     const required = ['full_name', 'email', 'phone', 'postal_code', 'state', 'city', 'neighborhood', 'street', 'exterior'];
     for (const k of required) if (!b[k]) return NextResponse.json({ error: `Falta ${k}` }, { status: 400 });
     if (!/^\d{5}$/.test(b.postal_code)) return NextResponse.json({ error: 'CP inválido' }, { status: 400 });
+    if (b.payment_method === 'tarjeta') return NextResponse.json({ error: 'El pago con tarjeta está temporalmente no disponible. Elige transferencia o depósito en efectivo.' }, { status: 400 });
     if (!Array.isArray(b.items) || !b.items.length) return NextResponse.json({ error: 'Carrito vacío' }, { status: 400 });
     const totals = await priceCart(b.items, b.coupon ?? null); // lanza error si falta stock
-    // Métodos de pago (los 3 por Mercado Pago, sin depósito directo a tarjetas):
-    // tarjeta = crédito/débito; transferencia = SPEI; oxxo = efectivo en OXXO con ficha/código de barras.
-    const method = ['tarjeta', 'transferencia', 'oxxo'].includes(b.payment_method) ? b.payment_method : 'tarjeta';
+    const method = b.payment_method === 'efectivo' ? 'efectivo' : 'transferencia';
     const methodLabel =
-      method === 'transferencia'
-        ? 'Transferencia SPEI (Mercado Pago)'
-        : method === 'oxxo'
-          ? 'OXXO (Mercado Pago)'
-          : 'Tarjeta (Mercado Pago)';
-    const excludedTypes: Record<string, string[]> = {
-      tarjeta: ['ticket', 'bank_transfer', 'account_money', 'atm'],
-      transferencia: ['credit_card', 'debit_card', 'prepaid_card', 'ticket', 'account_money', 'atm'],
-      oxxo: ['credit_card', 'debit_card', 'prepaid_card', 'bank_transfer', 'account_money', 'atm'],
-    };
+      method === 'efectivo'
+        ? 'Depósito en efectivo (Claro Pay Inbursa)'
+        : 'Transferencia SPEI (Inbursa)';
     const db = supabaseAdmin();
     const folio = `LQ-${new Date().toISOString().slice(0, 7).replace('-', '')}-${Math.floor(1000 + Math.random() * 9000)}`;
     let { data: cust } = await db.from('customers').select('id').eq('email', b.email).single();
@@ -47,29 +42,7 @@ export async function POST(req: Request) {
       await db.from('inventory_movements').insert({ product_id: it.product_id, type: 'sale', quantity: -it.quantity, reason: `Venta pedido ${folio}`, order_id: order.id });
       // Nota: sales_count cuenta unidades vendidas (todos los pedidos creados); los reportes de ganancia usan solo pedidos pagados y el snapshot de order_items.
     }
-    await db.from('payments').insert({ order_id: order.id, provider: 'mercadopago', status: 'pending', amount: totals.total });
-    // Mercado Pago: crear preferencia (solo si hay token). Si no, el pedido queda pendiente y se paga/confirm a en admin.
-    let init_point: string | null = null;
-    if (process.env.MERCADOPAGO_ACCESS_TOKEN) {
-      const { MercadoPagoConfig, Preference } = await import('mercadopago');
-      const client = new MercadoPagoConfig({ accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN });
-      const pref = await new Preference(client).create({
-        body: {
-          items: totals.items.map(i => ({ id: i.product_id, title: i.name, quantity: i.quantity, unit_price: Number(i.price.toFixed(2)), currency_id: 'MXN' })),
-          payer: { name: b.full_name, email: b.email, phone: { number: b.phone } },
-          back_urls: { success: `${process.env.NEXT_PUBLIC_SITE_URL}/pedido/${folio}?email=${encodeURIComponent(b.email)}`, failure: `${process.env.NEXT_PUBLIC_SITE_URL}/checkout`, pending: `${process.env.NEXT_PUBLIC_SITE_URL}/pedido/${folio}?email=${encodeURIComponent(b.email)}` },
-          notification_url: `${process.env.NEXT_PUBLIC_SITE_URL}/api/mercadopago/webhook`,
-          external_reference: folio, auto_return: 'approved',
-          payment_methods: {
-            excluded_payment_types: excludedTypes[method].map((id) => ({ id })),
-            // En OXXO solo queda el ticket de OXXO, sin PayCash.
-            ...(method === 'oxxo' ? { excluded_payment_methods: [{ id: 'paycash' }] } : {}),
-          }
-        }
-      });
-      init_point = pref.init_point ?? null;
-      await db.from('payments').update({ preference_id: pref.id }).eq('order_id', order.id);
-    }
-    return NextResponse.json({ folio, total: totals.total, init_point });
+    await db.from('payments').insert({ order_id: order.id, provider: 'manual', status: 'pending', amount: totals.total });
+    return NextResponse.json({ folio, total: totals.total, init_point: null });
   } catch (e: any) { return NextResponse.json({ error: e.message ?? 'Error en checkout' }, { status: 400 }); }
 }

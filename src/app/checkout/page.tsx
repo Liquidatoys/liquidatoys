@@ -1,14 +1,12 @@
 'use client';
 import { useState } from 'react';
 import { getCart, clearCart } from '@/lib/cart';
+import CopyText from '@/components/CopyText';
+import { TRANSFER_BANK, TRANSFER_CLABE, CASH_ACCOUNT, CASH_ACCOUNT_NAME, CASH_PLACES } from '@/lib/payment-details';
+
 export default function Checkout() {
   const [f, setF] = useState({ full_name: '', email: '', phone: '', postal_code: '', state: '', city: '', neighborhood: '', street: '', exterior: '', interior: '', notes: '', coupon: '' });
-  const [paymentMethod, setPaymentMethod] = useState<'tarjeta' | 'transferencia' | 'oxxo'>('tarjeta');
-  const methods = [
-    { id: 'tarjeta' as const, title: '💳 Con tarjeta', desc: 'Crédito o débito. Pago inmediato en Mercado Pago.' },
-    { id: 'transferencia' as const, title: '🏦 Transferencia', desc: 'Por SPEI. Mercado Pago te da la CLABE y la referencia; se confirma solo cuando llega el dinero.' },
-    { id: 'oxxo' as const, title: '🏪 Depósito en OXXO', desc: 'En efectivo. Mercado Pago te genera una ficha con código de barras para pagar en caja. Sin depositar a ninguna tarjeta de débito.' },
-  ];
+  const [paymentMethod, setPaymentMethod] = useState<'transferencia' | 'efectivo'>('transferencia');
   const [msg, setMsg] = useState(''); const [loading, setLoading] = useState(false);
   const set = (k: string) => (e: any) => setF({ ...f, [k]: e.target.value });
   async function submit(e: React.FormEvent) {
@@ -18,8 +16,7 @@ export default function Checkout() {
     const j = await res.json(); setLoading(false);
     if (!res.ok) { setMsg(j.error ?? 'No se pudo crear el pedido'); return; }
     clearCart();
-    if (j.init_point) window.location.href = j.init_point;
-    else { setMsg(`Pedido creado: ${j.folio}. Te avisaremos cuando se confirme el pago.`); window.location.href = `/pedido/${j.folio}?email=${encodeURIComponent(f.email)}`; }
+    window.location.href = `/pedido/${j.folio}?email=${encodeURIComponent(f.email)}`;
   }
   return (<main className="max-w-2xl mx-auto px-4 py-6"><h1 className="text-2xl font-black">Checkout — compra como invitado</h1>
     <p className="text-sm text-gray-600 mt-1">No necesitas crear cuenta. El total se recalcula en el servidor y se verifica el stock antes de confirmar.</p>
@@ -45,16 +42,31 @@ export default function Checkout() {
       <div>
         <span className="label">Método de pago *</span>
         <div className="space-y-2 mt-1">
-          {methods.map((m) => (
-            <label key={m.id} className={`flex gap-3 p-3 rounded-xl border-2 cursor-pointer ${paymentMethod === m.id ? 'border-[#D92332] bg-red-50' : 'border-gray-200 bg-white'}`}>
-              <input type="radio" name="payment_method" checked={paymentMethod === m.id} onChange={() => setPaymentMethod(m.id)} className="mt-1" />
-              <span><b>{m.title}</b><br /><span className="text-sm text-gray-600">{m.desc}</span></span>
-            </label>
-          ))}
+          {/* Tarjeta por Mercado Pago: temporalmente no disponible, sin resaltar, en gris e inhabilitada. */}
+          <div className="flex gap-3 p-3 rounded-xl border-2 border-gray-200 bg-gray-100 opacity-60 cursor-not-allowed">
+            <input type="radio" name="payment_method" disabled className="mt-1" />
+            <span><b className="text-gray-500">💳 Con tarjeta</b><br /><span className="text-sm text-gray-500">Crédito o débito por Mercado Pago.</span><br /><span className="text-sm font-black text-gray-600">TEMPORALMENTE NO DISPONIBLE</span><br /><span className="text-sm text-gray-500">Estamos trabajando para solucionarlo.</span></span>
+          </div>
+          <label className={`flex gap-3 p-3 rounded-xl border-2 cursor-pointer ${paymentMethod === 'transferencia' ? 'border-[#D92332] bg-red-50' : 'border-gray-200 bg-white'}`}>
+            <input type="radio" name="payment_method" checked={paymentMethod === 'transferencia'} onChange={() => setPaymentMethod('transferencia')} className="mt-1" />
+            <span><b>🏦 Transferencia</b><br /><span className="text-sm text-gray-600">Por SPEI a cuenta {TRANSFER_BANK}. Al confirmar el pedido te mostramos la CLABE.</span>
+              {paymentMethod === 'transferencia' && (
+                <span className="block mt-2 bg-white p-2 rounded-lg text-sm">CLABE {TRANSFER_BANK}: <b>{TRANSFER_CLABE}</b> <CopyText text={TRANSFER_CLABE} /></span>
+              )}
+            </span>
+          </label>
+          <label className={`flex gap-3 p-3 rounded-xl border-2 cursor-pointer ${paymentMethod === 'efectivo' ? 'border-[#D92332] bg-red-50' : 'border-gray-200 bg-white'}`}>
+            <input type="radio" name="payment_method" checked={paymentMethod === 'efectivo'} onChange={() => setPaymentMethod('efectivo')} className="mt-1" />
+            <span><b>🏪 Depósito en efectivo</b><br /><span className="text-sm text-gray-600">En {CASH_PLACES.join(', ')}, a cuenta {CASH_ACCOUNT_NAME}. Al confirmar el pedido te mostramos el número de cuenta.</span>
+              {paymentMethod === 'efectivo' && (
+                <span className="block mt-2 bg-white p-2 rounded-lg text-sm">Cuenta {CASH_ACCOUNT_NAME}: <b>{CASH_ACCOUNT}</b> <CopyText text={CASH_ACCOUNT} /><br />En: {CASH_PLACES.join(' · ')}</span>
+              )}
+            </span>
+          </label>
         </div>
       </div>
       {msg && <p className="bg-red-100 text-red-800 p-3 rounded-xl">{msg}</p>}
-      <button disabled={loading} className="btn-primary">{loading ? 'Creando pedido…' : paymentMethod === 'tarjeta' ? 'Confirmar y pagar con tarjeta' : paymentMethod === 'transferencia' ? 'Confirmar y ver datos de transferencia' : 'Confirmar y generar ficha de OXXO'}</button>
-      <p className="text-xs text-gray-500">El pedido se marca PAGADO solo cuando Mercado Pago lo confirma por webhook/API, nunca solo por volver a esta página.</p>
+      <button disabled={loading} className="btn-primary">{loading ? 'Creando pedido…' : paymentMethod === 'transferencia' ? 'Confirmar pedido y ver datos de transferencia' : 'Confirmar pedido y ver datos para depósito'}</button>
+      <p className="text-xs text-gray-500">Tu pedido queda pendiente hasta que verifiquemos tu pago en el banco. En el admin se marca pagado solo después de verificarlo, nunca solo por crear el pedido.</p>
     </form></main>);
 }

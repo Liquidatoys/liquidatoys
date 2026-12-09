@@ -15,7 +15,7 @@ async function updateOrder(fd: FormData) {
 }
 async function markPaid(fd: FormData) {
   'use server'; const db = supabaseAdmin(); const id = String(fd.get('order_id'));
-  // SOLO tras verificar el pago en Mercado Pago (panel de MP o webhook). No usar por volver a la página de éxito.
+  // SOLO tras verificar el pago en tu banco (transferencia o depósito). No usar por volver a la página de éxito.
   await db.from('orders').update({ payment_status: 'approved', status: 'paid' }).eq('id', id);
   revalidatePath('/admin/pedidos');
 }
@@ -40,7 +40,7 @@ export default async function Pedidos({ searchParams }: { searchParams: { estado
         <input name="tracking" placeholder="Número de guía" defaultValue={o.shipments?.[0]?.tracking_number ?? ''} className="input w-44" />
         <button className="btn-orange">Actualizar pedido / envío</button>
       </form>
-      {o.payment_status !== 'approved' && <form action={markPaid} className="mt-2"><input type="hidden" name="order_id" value={o.id} /><button className="text-sm underline">Marcar pagado (solo tras verificar en Mercado Pago)</button></form>}
+      {o.payment_status !== 'approved' && <form action={markPaid} className="mt-2"><input type="hidden" name="order_id" value={o.id} /><button className="text-sm underline">Marcar pagado (solo tras verificar en el banco)</button></form>}
     </div>)}
     {!(orders ?? []).length && <p className="text-gray-500 mt-4">No hay pedidos en este filtro.</p>}
   </div>);
