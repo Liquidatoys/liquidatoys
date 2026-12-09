@@ -3,12 +3,18 @@ import { useState } from 'react';
 import { getCart, clearCart } from '@/lib/cart';
 export default function Checkout() {
   const [f, setF] = useState({ full_name: '', email: '', phone: '', postal_code: '', state: '', city: '', neighborhood: '', street: '', exterior: '', interior: '', notes: '', coupon: '' });
+  const [paymentMethod, setPaymentMethod] = useState<'tarjeta' | 'transferencia' | 'oxxo'>('tarjeta');
+  const methods = [
+    { id: 'tarjeta' as const, title: '💳 Con tarjeta', desc: 'Crédito o débito. Pago inmediato en Mercado Pago.' },
+    { id: 'transferencia' as const, title: '🏦 Transferencia', desc: 'Por SPEI. Mercado Pago te da la CLABE y la referencia; se confirma solo cuando llega el dinero.' },
+    { id: 'oxxo' as const, title: '🏪 Depósito en OXXO', desc: 'En efectivo. Mercado Pago te genera una ficha con código de barras para pagar en caja. Sin depositar a ninguna tarjeta de débito.' },
+  ];
   const [msg, setMsg] = useState(''); const [loading, setLoading] = useState(false);
   const set = (k: string) => (e: any) => setF({ ...f, [k]: e.target.value });
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setLoading(true); setMsg('');
     const items = getCart(); if (!items.length) { setMsg('Tu carrito está vacío.'); setLoading(false); return; }
-    const res = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...f, items, coupon: f.coupon || null }) });
+    const res = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...f, items, coupon: f.coupon || null, payment_method: paymentMethod }) });
     const j = await res.json(); setLoading(false);
     if (!res.ok) { setMsg(j.error ?? 'No se pudo crear el pedido'); return; }
     clearCart();
@@ -36,8 +42,19 @@ export default function Checkout() {
       </div>
       <label><span className="label">Referencias de entrega</span><textarea className="input" value={f.notes} onChange={set('notes')} /></label>
       <label><span className="label">Cupón (opcional)</span><input className="input" value={f.coupon} onChange={set('coupon')} placeholder="LIQUIDA10" /></label>
+      <div>
+        <span className="label">Método de pago *</span>
+        <div className="space-y-2 mt-1">
+          {methods.map((m) => (
+            <label key={m.id} className={`flex gap-3 p-3 rounded-xl border-2 cursor-pointer ${paymentMethod === m.id ? 'border-[#D92332] bg-red-50' : 'border-gray-200 bg-white'}`}>
+              <input type="radio" name="payment_method" checked={paymentMethod === m.id} onChange={() => setPaymentMethod(m.id)} className="mt-1" />
+              <span><b>{m.title}</b><br /><span className="text-sm text-gray-600">{m.desc}</span></span>
+            </label>
+          ))}
+        </div>
+      </div>
       {msg && <p className="bg-red-100 text-red-800 p-3 rounded-xl">{msg}</p>}
-      <button disabled={loading} className="btn-primary">{loading ? 'Creando pedido…' : 'Confirmar y pagar con Mercado Pago'}</button>
+      <button disabled={loading} className="btn-primary">{loading ? 'Creando pedido…' : paymentMethod === 'tarjeta' ? 'Confirmar y pagar con tarjeta' : paymentMethod === 'transferencia' ? 'Confirmar y ver datos de transferencia' : 'Confirmar y generar ficha de OXXO'}</button>
       <p className="text-xs text-gray-500">El pedido se marca PAGADO solo cuando Mercado Pago lo confirma por webhook/API, nunca solo por volver a esta página.</p>
     </form></main>);
 }

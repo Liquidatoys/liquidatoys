@@ -12,6 +12,20 @@ export async function POST(req: Request) {
     if (!/^\d{5}$/.test(b.postal_code)) return NextResponse.json({ error: 'CP inválido' }, { status: 400 });
     if (!Array.isArray(b.items) || !b.items.length) return NextResponse.json({ error: 'Carrito vacío' }, { status: 400 });
     const totals = await priceCart(b.items, b.coupon ?? null); // lanza error si falta stock
+    // Métodos de pago (los 3 por Mercado Pago, sin depósito directo a tarjetas):
+    // tarjeta = crédito/débito; transferencia = SPEI; oxxo = efectivo en OXXO con ficha/código de barras.
+    const method = ['tarjeta', 'transferencia', 'oxxo'].includes(b.payment_method) ? b.payment_method : 'tarjeta';
+    const methodLabel =
+      method === 'transferencia'
+        ? 'Transferencia SPEI (Mercado Pago)'
+        : method === 'oxxo'
+          ? 'OXXO (Mercado Pago)'
+          : 'Tarjeta (Mercado Pago)';
+    const excludedTypes: Record<string, string[]> = {
+      tarjeta: ['ticket', 'bank_transfer', 'account_money', 'atm'],
+      transferencia: ['credit_card', 'debit_card', 'prepaid_card', 'ticket', 'account_money', 'atm'],
+      oxxo: ['credit_card', 'debit_card', 'prepaid_card', 'bank_transfer', 'account_money', 'atm'],
+    };
     const db = supabaseAdmin();
     const folio = `LQ-${new Date().toISOString().slice(0, 7).replace('-', '')}-${Math.floor(1000 + Math.random() * 9000)}`;
     let { data: cust } = await db.from('customers').select('id').eq('email', b.email).single();
@@ -22,7 +36,7 @@ export async function POST(req: Request) {
       shipping_street: b.street, shipping_exterior: b.exterior, shipping_interior: b.interior ?? null, delivery_notes: b.notes ?? null,
       subtotal: totals.subtotal, product_discount: totals.product_discount, coupon_code: totals.coupon_code,
       coupon_discount: totals.coupon_discount, shipping_cost: totals.shipping, total: totals.total,
-      status: 'pending_payment', payment_status: 'pending', payment_method: 'mercadopago'
+      status: 'pending_payment', payment_status: 'pending', payment_method: methodLabel
     }).select('id,folio').single();
     if (error || !order) throw new Error(error?.message ?? 'No se pudo crear el pedido');
     // Items con snapshot de precio y costo + descuento de inventario + historial
@@ -45,7 +59,12 @@ export async function POST(req: Request) {
           payer: { name: b.full_name, email: b.email, phone: { number: b.phone } },
           back_urls: { success: `${process.env.NEXT_PUBLIC_SITE_URL}/pedido/${folio}?email=${encodeURIComponent(b.email)}`, failure: `${process.env.NEXT_PUBLIC_SITE_URL}/checkout`, pending: `${process.env.NEXT_PUBLIC_SITE_URL}/pedido/${folio}?email=${encodeURIComponent(b.email)}` },
           notification_url: `${process.env.NEXT_PUBLIC_SITE_URL}/api/mercadopago/webhook`,
-          external_reference: folio, auto_return: 'approved'
+          external_reference: folio, auto_return: 'approved',
+          payment_methods: {
+            excluded_payment_types: excludedTypes[method].map((id) => ({ id })),
+            // En OXXO solo queda el ticket de OXXO, sin PayCash.
+            ...(method === 'oxxo' ? { excluded_payment_methods: [{ id: 'paycash' }] } : {}),
+          }
         }
       });
       init_point = pref.init_point ?? null;
