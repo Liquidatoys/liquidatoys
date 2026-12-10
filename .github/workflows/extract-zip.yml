@@ -31,7 +31,7 @@ jobs:
           grep -n 'md:hidden' src/components/CountdownBanner.tsx
           grep -n 'RESET_HOURS' src/components/CountdownBanner.tsx || true
           test ! -f .env.local
-          ls public/santa.png public/arbol.png
+          ls public/banner-santa.png public/banner-arbol.png
       - name: Commit extracted files
         run: |
           git config user.name 'Liquidatoys'
