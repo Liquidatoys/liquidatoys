@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 
 // Las ofertas se actualizan manualmente a las 00:00, 06:00, 12:00 y 18:00.
 // El contador siempre arranca en 06:00:00 y cuenta hacia la próxima actualización.
@@ -48,8 +47,6 @@ export default function CountdownBanner() {
             </div>
           ))}
         </div>
-        <p className="mt-4 text-sm bg-black/30 inline-block px-3 py-1 rounded-full">Envío gratis en pedidos desde $999 MXN · Cupón LIQUIDA10</p>
-        <div className="mt-5"><Link href="/catalogo" className="bg-[#FFC928] text-[#252A35] font-black px-6 py-3 rounded-xl inline-block">Ver ofertas →</Link></div>
       </div>
     </section>
   );
