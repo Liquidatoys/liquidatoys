@@ -28,14 +28,9 @@ export default function CountdownBanner() {
   const s = left == null ? 0 : left % 60;
   const boxes: [string, string][] = [[pad(h), 'Horas'], [pad(m), 'Minutos'], [pad(s), 'Segundos']];
   return (
-    <section className="relative overflow-hidden rounded-3xl mt-4 text-white" style={{ background: 'linear-gradient(120deg, #2b1a0e 0%, #3d1a12 45%, #12291a 100%)' }}>
-      <img src="/banner-santa.png" alt="" aria-hidden className="hidden md:block absolute left-0 top-0 h-full w-[300px] object-cover" style={{ maskImage: 'linear-gradient(to right, black 55%, transparent 98%)', WebkitMaskImage: 'linear-gradient(to right, black 55%, transparent 98%)' }} />
-      <img src="/banner-arbol.png" alt="" aria-hidden className="hidden md:block absolute right-0 top-0 h-full w-[220px] object-cover" style={{ maskImage: 'linear-gradient(to left, black 55%, transparent 98%)', WebkitMaskImage: 'linear-gradient(to left, black 55%, transparent 98%)' }} />
-      <div className="md:hidden relative h-28 overflow-hidden" aria-hidden>
-        <img src="/banner-santa.png" alt="" className="absolute left-0 top-0 h-full w-1/2 object-cover object-top" />
-        <img src="/banner-arbol.png" alt="" className="absolute right-0 top-0 h-full w-1/2 object-cover object-top" />
-        <div className="absolute inset-x-0 bottom-0 h-10" style={{ background: 'linear-gradient(to top, #2b1a0e, transparent)' }} />
-      </div>
+    <section className="relative overflow-hidden rounded-3xl mt-4 text-white">
+      <img src="/banner-navidad.jpg" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" style={{ filter: 'blur(10px)', transform: 'scale(1.15)' }} />
+      <div className="absolute inset-0" style={{ background: 'rgba(20, 10, 8, 0.55)' }} />
       <div className="relative px-4 py-8 md:py-10 text-center">
         <p className="text-3xl md:text-5xl font-black leading-tight drop-shadow">
           <span className="text-white">Las ofertas</span>{' '}
