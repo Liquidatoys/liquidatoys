@@ -1,0 +1,36 @@
+name: Extract production ZIP
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract ZIP over repo
+        run: |
+          set -e
+          ls -l liquidatoys-production.zip
+          mkdir -p /tmp/unzip
+          unzip -o liquidatoys-production.zip -d /tmp/unzip
+          if [ -d /tmp/unzip/liquidatoys-production ]; then
+            rsync -a --exclude='.git' --exclude='.github' --exclude='.env.local' --exclude='liquidatoys-production.zip' /tmp/unzip/liquidatoys-production/ ./
+          else
+            rsync -a --exclude='.git' --exclude='.github' --exclude='.env.local' --exclude='liquidatoys-production.zip' /tmp/unzip/ ./
+          fi
+          rm -rf /tmp/unzip
+          rm -f .env.local
+          echo '--- carrito check ---'
+          grep -n 'Cargando tu carrito' src/app/carrito/page.tsx || true
+          echo '--- checkout check ---'
+          grep -n 'Tu pedido' src/app/checkout/page.tsx || true
+          grep -n 'Total a pagar' src/app/checkout/page.tsx || true
+          git status --porcelain
+      - name: Commit extracted files
+        run: |
+          git config user.name 'Liquidatoys'
+          git config user.email 'liquidatoys@example.com'
+          git add -A
+          git diff --cached --quiet && echo 'No changes to commit' || git commit -m 'Extract liquidatoys-production.zip: cart loading state and checkout order summary'
+          git push
