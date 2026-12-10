@@ -1,0 +1,42 @@
+name: Extract production ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract ZIP over repo
+        run: |
+          set -e
+          ls -la
+          test -f liquidatoys-production.zip
+          rm -rf /tmp/prod && mkdir -p /tmp/prod
+          unzip -o liquidatoys-production.zip -d /tmp/prod
+          ls -la /tmp/prod
+          if [ -d /tmp/prod/liquidatoys-production ]; then
+            rsync -a --delete --exclude=.git --exclude=liquidatoys-production.zip /tmp/prod/liquidatoys-production/ ./
+          else
+            rsync -a --delete --exclude=.git --exclude=liquidatoys-production.zip /tmp/prod/ ./
+          fi
+          rm -f liquidatoys-production.zip
+          rm -rf .github
+          ls -la
+          echo '--- CountdownBanner checks ---'
+          grep -n 'md:hidden' src/components/CountdownBanner.tsx
+          grep -n 'RESET_HOURS' src/components/CountdownBanner.tsx || true
+          test ! -f .env.local
+          ls public/santa.png public/arbol.png
+      - name: Commit extracted files
+        run: |
+          git config user.name 'Liquidatoys'
+          git config user.email 'liquidatoys@users.noreply.github.com'
+          git add -A
+          git status --short
+          git commit -m 'Banner movil: Santa y arbol visibles en movil (md:hidden) sobre el titulo' || echo 'nothing to commit'
+          git push
