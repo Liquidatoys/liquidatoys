@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import ProductCard from '@/components/ProductCard';
+import CountdownBanner from '@/components/CountdownBanner';
 export const revalidate = 60;
 async function getProducts() {
   const { data } = await supabase.from('products').select('id,name,slug,price,compare_at_price,stock,is_demo,is_featured,sales_count,created_at,product_images(image_url)').eq('is_active', true).gt('stock', 0).order('created_at', { ascending: false }).limit(60);
@@ -14,12 +15,7 @@ export default async function Home() {
   const newest = all.slice(0, 8);
   const { data: cats } = await supabase.from('categories').select('id,name,slug').eq('is_active', true).order('sort_order');
   return (<main className="max-w-7xl mx-auto px-4">
-    <section className="bg-gradient-to-r from-[#D92332] to-[#FF791F] text-white rounded-3xl mt-4 p-8 md:p-12">
-      <h1 className="text-4xl md:text-5xl font-black">¡Encuentra más, paga menos!</h1>
-      <p className="mt-2 text-lg">Liquidaciones reales en tecnología, hogar, herramientas, juguetes y más.</p>
-      <p className="mt-1 text-sm bg-black/20 inline-block px-3 py-1 rounded-full">Envío gratis en pedidos desde $999 MXN · Cupón LIQUIDA10</p>
-      <div className="mt-5"><Link href="/catalogo" className="bg-[#FFC928] text-[#252A35] font-black px-6 py-3 rounded-xl inline-block">Ver ofertas →</Link></div>
-    </section>
+    <CountdownBanner />
     <section className="mt-8"><h2 className="text-xl font-black mb-3">Categorías</h2><div className="flex flex-wrap gap-2">{(cats ?? []).map(c => <Link key={c.id} href={`/catalogo?categoria=${c.slug}`} className="bg-white border px-4 py-2 rounded-full font-semibold">{c.name}</Link>)}</div></section>
     <Section title="🔥 Ofertas y liquidaciones" items={offers} />
     <Section title="⭐ Productos destacados" items={featured} />
