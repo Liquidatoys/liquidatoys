@@ -19,9 +19,9 @@ jobs:
           mkdir -p /tmp/prod
           unzip -o liquidatoys-production.zip -d /tmp/prod
           if [ -d /tmp/prod/liquidatoys-production ]; then
-            rsync -a --delete /tmp/prod/liquidatoys-production/ ./
+            rsync -a --delete --exclude=.git /tmp/prod/liquidatoys-production/ ./
           else
-            rsync -a --delete /tmp/prod/ ./
+            rsync -a --delete --exclude=.git /tmp/prod/ ./
           fi
           rm -rf /tmp/prod
           rm -f liquidatoys-production.zip
