@@ -12,6 +12,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <div><p className="font-black text-xl">liquidatoys</p><p>¡Encuentra más, paga menos!</p><p className="text-gray-400 mt-2">Envíos a todo México. Compra como invitado, sin crear cuenta.</p></div>
       <div><p className="font-bold mb-2">Ayuda</p><p>Envíos y entregas<br />Devoluciones<br />Rastrear pedido: /rastreo<br />Contacto: contacto@liquidatoys.mx</p></div>
       <div><p className="font-bold mb-2">Políticas</p><p>Privacidad<br />Términos de compra<br />Pago por depósito en efectivo</p></div>
-    </div><p className="text-center text-xs text-gray-400 pb-2"><Link href="/admin">Admin</Link></p><p className="text-center text-xs text-gray-400 pb-6">© liquidatoys — Precios en MXN. Los costos de compra son privados del administrador.</p></footer>
+    </div><p className="text-center text-xs text-gray-400 pb-2"><Link href="/admin">Admin</Link></p><p className="text-center text-xs text-gray-400 pb-6">© liquidatoys — Precios en MXN.</p></footer>
   </body></html>);
 }

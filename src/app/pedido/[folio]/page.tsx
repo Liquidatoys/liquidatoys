@@ -29,7 +29,6 @@ export default async function Pedido({ params, searchParams }: { params: { folio
         <p className="text-sm mt-2">Deposita en efectivo el total exacto en cualquiera de esos establecimientos. Tu pedido se marca pagado cuando verifiquemos el depósito.</p>
       </div>
     )}
-    {o.payment_status === 'pending' && !isTransfer && !isCash && <p className="bg-yellow-100 p-3 rounded-xl mt-4">Tu pago está pendiente de confirmación. No se marca pagado solo por volver a esta página.</p>}
     {o.shipments?.[0] && <p className="mt-4">Paquetería: {o.shipments[0].carrier ?? '—'} · Guía: {o.shipments[0].tracking_number ?? 'pendiente'} · Estado: {o.shipments[0].status}</p>}
   </main>);
 }

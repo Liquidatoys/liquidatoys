@@ -7,7 +7,7 @@ export default function ProductCard({ p }: { p: PublicProduct }) {
   return (<Link href={`/producto/${p.slug}`} className="card hover:shadow-lg transition block">
     <div className="relative"><img src={img} alt={p.name} className="w-full aspect-square object-cover" />
       {off > 0 && <span className="badge-off absolute top-2 left-2">-{off}%</span>}
-      {p.is_demo && <span className="absolute top-2 right-2 bg-black/70 text-white text-[10px] px-2 py-1 rounded-full">DEMO</span>}</div>
+</div>
     <div className="p-3"><h3 className="font-semibold line-clamp-2 min-h-[2.5rem]">{p.name}</h3>
       {p.compare_at_price && <p className="text-gray-400 line-through text-sm">{fmtMXN(Number(p.compare_at_price))}</p>}
       <p className="text-[#D92332] font-black text-xl">{fmtMXN(Number(p.price))}</p>

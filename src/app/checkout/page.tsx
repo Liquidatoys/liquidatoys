@@ -34,7 +34,7 @@ export default function Checkout() {
     window.location.href = `/pedido/${j.folio}?email=${encodeURIComponent(f.email)}`;
   }
   return (<main className="max-w-2xl mx-auto px-4 py-6"><h1 className="text-2xl font-black">Checkout — compra como invitado</h1>
-    <p className="text-sm text-gray-600 mt-1">No necesitas crear cuenta. El total se recalcula en el servidor y se verifica el stock antes de confirmar.</p>
+    <p className="text-sm text-gray-600 mt-1">No necesitas crear cuenta. Verificamos la disponibilidad antes de confirmar tu pedido.</p>
     {summaryLoading ? <p className="mt-4 text-gray-600">Cargando tu pedido…</p> :
     cartEmpty ? <p className="mt-4">Tu carrito está vacío. <Link href="/catalogo" className="text-[#D92332] font-bold">Ver catálogo →</Link></p> :
     summary && <div className="card p-5 mt-4 space-y-1">
@@ -84,6 +84,6 @@ export default function Checkout() {
       </div>
       {msg && <p className="bg-red-100 text-red-800 p-3 rounded-xl">{msg}</p>}
       <button disabled={loading} className="btn-primary">{loading ? 'Creando pedido…' : 'Confirmar pedido y ver datos para depósito'}</button>
-      <p className="text-xs text-gray-500">Tu pedido queda pendiente hasta que verifiquemos tu pago en el banco. En el admin se marca pagado solo después de verificarlo, nunca solo por crear el pedido.</p>
+      <p className="text-xs text-gray-500">Tu pedido queda pendiente hasta que verifiquemos tu pago en el banco.</p>
     </form></main>);
 }

@@ -26,9 +26,8 @@ export default async function Home() {
     <Section title="🏆 Más vendidos" items={best} />
     <Section title="🆕 Recién agregados" items={newest} />
     <section className="grid md:grid-cols-3 gap-4 mt-10">
-      {[['🚚 Envíos a todo México', 'Entrega a domicilio en todo el país. Registra tu guía desde el panel.'], ['🔒 Pago seguro', 'Paga por depósito en efectivo.'], ['↩️ Compra sin cuenta', 'Compra como invitado y rastrea tu pedido con folio + correo.']].map(([t, d]) => <div key={t} className="card p-5"><p className="font-bold">{t}</p><p className="text-sm text-gray-600 mt-1">{d}</p></div>)}
+      {[['🚚 Envíos a todo México', 'Entrega a domicilio en todo el país.'], ['🔒 Pago seguro', 'Paga por depósito en efectivo.'], ['↩️ Compra sin cuenta', 'Compra como invitado y rastrea tu pedido con folio + correo.']].map(([t, d]) => <div key={t} className="card p-5"><p className="font-bold">{t}</p><p className="text-sm text-gray-600 mt-1">{d}</p></div>)}
     </section>
-    <p className="text-xs text-gray-500 mt-8">Los productos marcados DEMO son datos de ejemplo para probar la tienda y se pueden eliminar desde el panel antes de operar. No se inventan reseñas ni ventas.</p>
   </main>);
 }
 function Section({ title, items }: { title: string; items: any[] }) {
