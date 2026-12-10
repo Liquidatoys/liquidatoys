@@ -1,6 +1,7 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getCart, clearCart } from '@/lib/cart';
+import { fmtMXN } from '@/lib/money';
 import CopyText from '@/components/CopyText';
 import { CASH_ACCOUNT, CASH_ACCOUNT_NAME, CASH_PLACES } from '@/lib/payment-details';
 
@@ -8,7 +9,20 @@ export default function Checkout() {
   const [f, setF] = useState({ full_name: '', email: '', phone: '', postal_code: '', state: '', city: '', neighborhood: '', street: '', exterior: '', interior: '', notes: '', coupon: '' });
   const [paymentMethod, setPaymentMethod] = useState<'efectivo'>('efectivo');
   const [msg, setMsg] = useState(''); const [loading, setLoading] = useState(false);
+  const [summary, setSummary] = useState<any>(null); const [summaryLoading, setSummaryLoading] = useState(true);
   const set = (k: string) => (e: any) => setF({ ...f, [k]: e.target.value });
+  useEffect(() => {
+    let alive = true;
+    const t = setTimeout(async () => {
+      const items = getCart();
+      if (!items.length) { if (alive) { setSummary(null); setSummaryLoading(false); } return; }
+      const res = await fetch('/api/checkout/quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items, coupon: f.coupon || null }) });
+      const j = await res.json();
+      if (alive) { setSummary(res.ok ? j.totals : null); if (!res.ok) setMsg(j.error ?? 'No se pudo cargar tu pedido'); setSummaryLoading(false); }
+    }, 400);
+    return () => { alive = false; clearTimeout(t); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [f.coupon]);
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setLoading(true); setMsg('');
     const items = getCart(); if (!items.length) { setMsg('Tu carrito está vacío.'); setLoading(false); return; }
@@ -20,6 +34,17 @@ export default function Checkout() {
   }
   return (<main className="max-w-2xl mx-auto px-4 py-6"><h1 className="text-2xl font-black">Checkout — compra como invitado</h1>
     <p className="text-sm text-gray-600 mt-1">No necesitas crear cuenta. El total se recalcula en el servidor y se verifica el stock antes de confirmar.</p>
+    <div className="card p-4 mt-4">
+      <p className="font-black">Tu pedido</p>
+      {summaryLoading ? <p className="text-sm text-gray-600 mt-2">Cargando tu pedido…</p> : !summary ? <p className="text-sm text-gray-600 mt-2">Tu carrito está vacío.</p> : <>
+        {summary.items.map((i: any) => <p key={i.product_id} className="flex justify-between py-1 text-sm"><span>{i.quantity} × {i.name}</span><b>{fmtMXN(Number(i.line_total))}</b></p>)}
+        <p className="flex justify-between text-sm"><span>Subtotal</span><b>{fmtMXN(Number(summary.subtotal))}</b></p>
+        {Number(summary.product_discount) > 0 && <p className="flex justify-between text-sm text-green-700"><span>Descuento por ofertas</span><b>-{fmtMXN(Number(summary.product_discount))}</b></p>}
+        {Number(summary.coupon_discount) > 0 && <p className="flex justify-between text-sm text-green-700"><span>Cupón {summary.coupon_code}</span><b>-{fmtMXN(Number(summary.coupon_discount))}</b></p>}
+        <p className="flex justify-between text-sm"><span>Envío {summary.free_shipping ? '(gratis)' : ''}</span><b>{Number(summary.shipping) === 0 ? 'Gratis' : fmtMXN(Number(summary.shipping))}</b></p>
+        <p className="flex justify-between text-xl font-black border-t pt-2"><span>Total a pagar</span><span>{fmtMXN(Number(summary.total))}</span></p>
+      </>}
+    </div>
     <form onSubmit={submit} className="card p-5 mt-4 space-y-3">
       <label><span className="label">Nombre completo *</span><input required className="input" value={f.full_name} onChange={set('full_name')} /></label>
       <div className="grid grid-cols-2 gap-3">
