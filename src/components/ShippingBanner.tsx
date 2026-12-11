@@ -1,9 +1,10 @@
 'use client';
 import { useEffect, useState } from 'react';
 
-// Contador de 12 horas: se reinicia a las 00:00 y a las 12:00,
-// siempre arrancando en 12:00:00.
-const RESET_HOURS = [0, 12];
+// Contador de 3 horas: primer reinicio a las 14:00 y de ahí cada 3 horas
+// (14:00, 17:00, 20:00, 23:00, 02:00, 05:00, 08:00, 11:00),
+// siempre arrancando en 03:00:00.
+const RESET_HOURS = [2, 5, 8, 11, 14, 17, 20, 23];
 function secondsToNextReset(now: Date): number {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   for (const h of RESET_HOURS) {
@@ -23,7 +24,7 @@ export default function ShippingBanner() {
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
   }, []);
-  const h = left == null ? 12 : Math.floor(left / 3600);
+  const h = left == null ? 3 : Math.floor(left / 3600);
   const m = left == null ? 0 : Math.floor((left % 3600) / 60);
   const s = left == null ? 0 : left % 60;
   return (
