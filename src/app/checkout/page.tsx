@@ -83,6 +83,6 @@ export default function Checkout() {
       </div>
       {msg && <p className="bg-red-100 text-red-800 p-3 rounded-xl">{msg}</p>}
       <button disabled={loading} className="btn-primary">{loading ? 'Creando pedido…' : 'Confirmar pedido y ver código de pago'}</button>
-      <p className="text-xs text-gray-500">Tu pedido queda pendiente hasta que verifiquemos tu pago en el banco.</p>
+      <p className="text-xs text-gray-500">Tu pago puede tardar hasta 15min en verse reflejado</p>
     </form></main>);
 }
