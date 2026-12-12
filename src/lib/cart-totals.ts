@@ -10,8 +10,8 @@ export type CartTotals = {
   coupon_code: string | null; coupon_discount: number;
   shipping: number; free_shipping: boolean; total: number;
 };
-const FREE_MIN = Number(process.env.FREE_SHIPPING_MIN ?? 999);
-const FLAT = Number(process.env.FLAT_SHIPPING_MX ?? 99);
+// Envío GRATIS en todo, sin mínimo (decisión del dueño, 2026-12-11).
+// No depende de variables de entorno para que nada lo vuelva a cobrar.
 
 /** Recalcula TODO en el servidor a partir de precios/costos reales en BD.
  *  Nunca confiar en subtotal/total enviados por el navegador. */
@@ -46,15 +46,14 @@ export async function priceCart(items: CartInputItem[], couponCode?: string | nu
     }
   }
   const afterDiscount = subtotal - coupon_discount;
-  const free_shipping = afterDiscount >= FREE_MIN || afterDiscount === 0;
-  const shipping = priced.length === 0 || free_shipping ? 0 : FLAT;
+  const free_shipping = true;
+  const shipping = 0;
   return { items: priced, subtotal, product_discount, coupon_code, coupon_discount, shipping, free_shipping, total: Math.max(0, afterDiscount + shipping) };
 }
 
 export function quoteShippingByCp(cp: string, subtotalAfterDiscount: number) {
   if (!/^\d{5}$/.test(cp)) return { ok: false, message: 'Código postal inválido (5 dígitos)' };
-  // Sin integración de paquetería configurada: tarifa plana manual + gratis por monto.
-  // La estructura para Estafeta/DHL/FedEx está en src/lib/shipping.ts (cotizar()).
-  const free = subtotalAfterDiscount >= FREE_MIN;
-  return { ok: true, free_shipping: free, shipping: free ? 0 : FLAT, provider: 'manual', note: 'Tarifa plana manual. Sin cotización en vivo de paquetería.' };
+  void subtotalAfterDiscount;
+  // Envío gratis en todo, sin mínimo (decisión del dueño, 2026-12-11).
+  return { ok: true, free_shipping: true, shipping: 0, provider: 'manual', note: 'Envío gratis en todo México.' };
 }
