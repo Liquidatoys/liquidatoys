@@ -3,8 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { getCart, clearCart } from '@/lib/cart';
 import { fmtMXN } from '@/lib/money';
-import CopyText from '@/components/CopyText';
-import { CASH_ACCOUNT, CASH_ACCOUNT_NAME, CASH_PLACES } from '@/lib/payment-details';
+import { QR_PAYMENT_PLACES } from '@/lib/payment-details';
 
 export default function Checkout() {
   const [f, setF] = useState({ full_name: '', email: '', phone: '', postal_code: '', state: '', city: '', neighborhood: '', street: '', exterior: '', interior: '', notes: '', coupon: '' });
@@ -74,16 +73,16 @@ export default function Checkout() {
           </div>
           <label className={`flex gap-3 p-3 rounded-xl border-2 cursor-pointer ${paymentMethod === 'efectivo' ? 'border-[#D92332] bg-red-50' : 'border-gray-200 bg-white'}`}>
             <input type="radio" name="payment_method" checked={paymentMethod === 'efectivo'} onChange={() => setPaymentMethod('efectivo')} className="mt-1" />
-            <span><b>🏪 Depósito en efectivo</b><br /><span className="text-sm text-gray-600">En {CASH_PLACES.join(', ')}, a cuenta {CASH_ACCOUNT_NAME}. Al confirmar el pedido te mostramos el número de cuenta.</span>
+            <span><b>🏪 Pago en efectivo con QR</b><br /><span className="text-sm text-gray-600">Paga en caja mostrando un código QR (Arcus Pay/Tapi Pay). Al confirmar tu pedido te mostramos el código para pagar.</span>
               {paymentMethod === 'efectivo' && (
-                <span className="block mt-2 bg-white p-2 rounded-lg text-sm">Cuenta {CASH_ACCOUNT_NAME}: <b>{CASH_ACCOUNT}</b> <CopyText text={CASH_ACCOUNT} /><br />En: {CASH_PLACES.join(' · ')}</span>
+                <span className="block mt-2 bg-white p-2 rounded-lg text-sm">{QR_PAYMENT_PLACES.map(p => <span key={p.name} className="block">{p.name} — ${p.commission}.00 de comisión en tienda</span>)}</span>
               )}
             </span>
           </label>
         </div>
       </div>
       {msg && <p className="bg-red-100 text-red-800 p-3 rounded-xl">{msg}</p>}
-      <button disabled={loading} className="btn-primary">{loading ? 'Creando pedido…' : 'Confirmar pedido y ver datos para depósito'}</button>
+      <button disabled={loading} className="btn-primary">{loading ? 'Creando pedido…' : 'Confirmar pedido y ver código de pago'}</button>
       <p className="text-xs text-gray-500">Tu pedido queda pendiente hasta que verifiquemos tu pago en el banco.</p>
     </form></main>);
 }

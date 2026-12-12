@@ -24,7 +24,7 @@ export default async function Home() {
     <Section title="🏆 Más vendidos" items={best} />
     <Section title="🆕 Recién agregados" items={newest} />
     <section className="grid md:grid-cols-3 gap-4 mt-10">
-      {[['🚚 Envíos a todo México', 'Entrega a domicilio en todo el país.'], ['🔒 Pago seguro', 'Paga por depósito en efectivo.'], ['↩️ Compra sin cuenta', 'Compra como invitado y rastrea tu pedido con folio + correo.']].map(([t, d]) => <div key={t} className="card p-5"><p className="font-bold">{t}</p><p className="text-sm text-gray-600 mt-1">{d}</p></div>)}
+      {[['🚚 Envíos a todo México', 'Entrega a domicilio en todo el país.'], ['🔒 Pago seguro', 'Paga en efectivo con QR en tienda.'], ['↩️ Compra sin cuenta', 'Compra como invitado y rastrea tu pedido con folio + correo.']].map(([t, d]) => <div key={t} className="card p-5"><p className="font-bold">{t}</p><p className="text-sm text-gray-600 mt-1">{d}</p></div>)}
     </section>
   </main>);
 }

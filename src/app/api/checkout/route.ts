@@ -4,7 +4,8 @@ import { priceCart } from '@/lib/cart-totals';
 
 // POST /api/checkout — crea el pedido con totales recalculados en servidor,
 // verifica stock y descuenta inventario. NUNCA marca pagado aquí.
-// Pago manual: depósito en efectivo a Claro Pay Inbursa.
+// Pago manual: efectivo con QR (Arcus Pay/Tapi Pay) en establecimientos.
+// El QR se muestra en /pedido después de confirmar, no en el checkout.
 // El pago con tarjeta (Mercado Pago) está temporalmente no disponible
 // y la transferencia ya no se ofrece, así que no se crea preferencia
 // de Mercado Pago.
@@ -14,12 +15,12 @@ export async function POST(req: Request) {
     const required = ['full_name', 'email', 'phone', 'postal_code', 'state', 'city', 'neighborhood', 'street', 'exterior'];
     for (const k of required) if (!b[k]) return NextResponse.json({ error: `Falta ${k}` }, { status: 400 });
     if (!/^\d{5}$/.test(b.postal_code)) return NextResponse.json({ error: 'CP inválido' }, { status: 400 });
-    if (b.payment_method === 'tarjeta') return NextResponse.json({ error: 'El pago con tarjeta está temporalmente no disponible. Elige depósito en efectivo.' }, { status: 400 });
-    if (b.payment_method === 'transferencia') return NextResponse.json({ error: 'El pago por transferencia ya no está disponible. Elige depósito en efectivo.' }, { status: 400 });
+    if (b.payment_method === 'tarjeta') return NextResponse.json({ error: 'El pago con tarjeta está temporalmente no disponible. Elige pago en efectivo con QR.' }, { status: 400 });
+    if (b.payment_method === 'transferencia') return NextResponse.json({ error: 'El pago por transferencia ya no está disponible. Elige pago en efectivo con QR.' }, { status: 400 });
     if (!Array.isArray(b.items) || !b.items.length) return NextResponse.json({ error: 'Carrito vacío' }, { status: 400 });
     const totals = await priceCart(b.items, b.coupon ?? null); // lanza error si falta stock
     const method = 'efectivo';
-    const methodLabel = 'Depósito en efectivo (Claro Pay Inbursa)';
+    const methodLabel = 'Pago en efectivo con QR (Arcus Pay/Tapi Pay)';
     const db = supabaseAdmin();
     const folio = `LQ-${new Date().toISOString().slice(0, 7).replace('-', '')}-${Math.floor(1000 + Math.random() * 9000)}`;
     let { data: cust } = await db.from('customers').select('id').eq('email', b.email).single();

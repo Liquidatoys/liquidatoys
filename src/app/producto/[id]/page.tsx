@@ -20,7 +20,7 @@ export default async function Producto({ params }: { params: { id: string } }) {
         <p className="mt-2 text-sm">{p.stock > 0 ? `✅ Disponible: ${p.stock} unidades` : '❌ Agotado'}</p>
         <p className="mt-4 text-gray-700">{p.description}</p>
         <AddToCart productId={p.id} stock={p.stock} variants={p.product_variants ?? []} />
-        <p className="text-xs text-gray-500 mt-4">Envíos a todo México · Pago por depósito en efectivo · Compra como invitado.</p>
+        <p className="text-xs text-gray-500 mt-4">Envíos a todo México · Pago en efectivo con QR · Compra como invitado.</p>
       </div>
     </div>
     <h2 className="text-xl font-black mt-12 mb-3">Productos relacionados</h2>
