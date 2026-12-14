@@ -1,0 +1,55 @@
+name: Extraer ZIP
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extraer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extraer liquidatoys-production.zip sobre el repo
+        run: |
+          set -e
+          test -f liquidatoys-production.zip
+          rm -rf /tmp/extract
+          mkdir -p /tmp/extract
+          unzip -o liquidatoys-production.zip -d /tmp/extract
+          find /tmp/extract -maxdepth 2 -print | head -n 100
+          SRC=/tmp/extract
+          if [ -d /tmp/extract/liquidatoys-production ]; then
+            SRC=/tmp/extract/liquidatoys-production
+          fi
+          if [ ! -f "$SRC/src/components/ShippingBanner.tsx" ]; then
+            FOUND=$(find /tmp/extract -path '*/src/components/ShippingBanner.tsx' | head -n 1)
+            echo "ShippingBanner encontrado en: $FOUND"
+            test -n "$FOUND"
+            SRC=$(dirname "$(dirname "$(dirname "$FOUND")")")
+          fi
+          echo "Raiz a copiar: $SRC"
+          ls -la "$SRC"
+          rsync -a --exclude='.git/' --exclude='.env.local' --exclude='node_modules/' --exclude='.next/' --exclude='liquidatoys-production.zip' "$SRC"/ ./
+          if [ -d liquidatoys-production ]; then
+            rsync -a --exclude='.env.local' liquidatoys-production/ ./
+            rm -rf liquidatoys-production
+          fi
+          rm -f liquidatoys-production.zip .env.local
+          grep -n 'antes del 23 de dic' src/components/ShippingBanner.tsx
+          if grep -q 'en 3 días' src/components/ShippingBanner.tsx; then
+            echo 'Todavia dice en 3 dias'
+            exit 1
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          if git diff --cached --name-only | grep -qx '.env.local'; then
+            echo 'No se debe subir .env.local'
+            exit 1
+          fi
+          if git diff --cached --quiet; then
+            echo 'Sin cambios para confirmar'
+          else
+            git commit -m 'Actualiza banner de envio: entrega garantizada antes del 23 de dic'
+            git push
+          fi
