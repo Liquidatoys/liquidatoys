@@ -30,8 +30,8 @@ export default function ShippingBanner() {
   return (
     <section className="mt-4 rounded-2xl text-white px-4 py-3 md:px-6 md:py-4" style={{ background: 'linear-gradient(120deg, #D92332 0%, #FF791F 100%)' }}>
       <div className="flex flex-col md:flex-row items-center justify-center gap-1 md:gap-4 text-center">
-        <p className="font-black text-base md:text-xl">🚚 Envío Gratis y entrega garantizada en 3 días.</p>
-        <p className="font-bold text-sm md:text-base">Comprando en: <span className="bg-black/25 rounded-lg px-2 py-1 font-black tabular-nums">{pad(h)}:{pad(m)}:{pad(s)}</span></p>
+        <p className="font-black text-base md:text-xl">🚚 Envío Gratis y entrega garantizada antes del 23 de dic, comprando en:</p>
+        <p className="font-bold text-sm md:text-base"><span className="bg-black/25 rounded-lg px-2 py-1 font-black tabular-nums">{pad(h)}:{pad(m)}:{pad(s)}</span></p>
       </div>
     </section>
   );
