@@ -10,6 +10,7 @@ const FREQ_LABEL: Record<Frequency, string> = { semanas: 'Semanas', quincenas: '
 
 export default function Credito() {
   const [step, setStep] = useState(1);
+  const [photoStep, setPhotoStep] = useState(0); // 0 aviso, 1 frente, 2 reverso, 3 selfie
   const [summary, setSummary] = useState<any>(null);
   const [msg, setMsg] = useState('');
   const [loading, setLoading] = useState(false);
@@ -92,12 +93,20 @@ export default function Credito() {
     window.location.href = `/pedido/${j.folio}?email=${encodeURIComponent(d.email)}`;
   }
 
-  const photoField = (key: 'id_front' | 'id_back' | 'selfie', label: string, capture: string) => (
-    <div className="card p-4">
-      <p className="font-bold">{label} *</p>
-      {files[key] && <img src={URL.createObjectURL(files[key] as File)} alt="" className="w-full max-h-56 object-cover rounded-xl mt-2" />}
-      <input type="file" accept="image/*" {...({ capture } as any)} className="mt-2 w-full"
-        onChange={e => setFiles({ ...files, [key]: e.target.files?.[0] ?? null })} />
+  const captureScreen = (key: 'id_front' | 'id_back' | 'selfie', title: string, hint: string, capture: string, onNext: () => void, onBack: () => void) => (
+    <div className="card p-5 mt-4 space-y-3 text-center">
+      <p className="font-black text-lg">{title}</p>
+      <p className="text-sm text-gray-600">{hint}</p>
+      {files[key] && <img src={URL.createObjectURL(files[key] as File)} alt="" className="w-full max-h-64 object-cover rounded-xl" />}
+      <label className="block bg-[#FF791F] text-white font-black py-3 rounded-xl cursor-pointer">
+        {files[key] ? '📷 Tomar otra foto' : '📷 Tomar foto'}
+        <input type="file" accept="image/*" {...({ capture } as any)} className="hidden"
+          onChange={e => setFiles({ ...files, [key]: e.target.files?.[0] ?? null })} />
+      </label>
+      <div className="flex gap-2">
+        <button onClick={onBack} className="bg-gray-200 px-4 py-2 rounded-xl font-bold">Atrás</button>
+        <button disabled={!files[key]} onClick={onNext} className="btn-primary flex-1 disabled:opacity-50">Se ve bien, continuar</button>
+      </div>
     </div>
   );
 
@@ -139,18 +148,20 @@ export default function Credito() {
       </form>
     )}
 
-    {step === 2 && (
-      <div className="mt-4 space-y-3">
-        <p className="font-black text-lg">Verificación de identidad</p>
-        {photoField('id_front', 'Foto de tu identificación (frente)', 'environment')}
-        {photoField('id_back', 'Foto de tu identificación (reverso)', 'environment')}
-        {photoField('selfie', 'Selfie de verificación', 'user')}
+    {step === 2 && photoStep === 0 && (
+      <div className="card p-8 mt-4 text-center space-y-4">
+        <p className="text-5xl">🪪</p>
+        <p className="font-black text-xl">Vamos a verificar tu identidad</p>
+        <p className="text-sm text-gray-600">Debes tener lista tu identificación. Te vamos a pedir foto del frente, del reverso y una selfie.</p>
         <div className="flex gap-2">
           <button onClick={() => setStep(1)} className="bg-gray-200 px-4 py-2 rounded-xl font-bold">Atrás</button>
-          <button onClick={nextFromPhotos} className="btn-primary flex-1">Continuar</button>
+          <button onClick={() => { setMsg(''); setPhotoStep(1); }} className="btn-primary flex-1">Continuar</button>
         </div>
       </div>
     )}
+    {step === 2 && photoStep === 1 && captureScreen('id_front', 'Toma foto del frente de tu identificación', 'Que se vea completa, sin reflejos y con buena luz.', 'environment', () => setPhotoStep(2), () => setPhotoStep(0))}
+    {step === 2 && photoStep === 2 && captureScreen('id_back', 'Ahora el reverso de tu identificación', 'Voltea tu identificación y toma la foto del reverso.', 'environment', () => setPhotoStep(3), () => setPhotoStep(1))}
+    {step === 2 && photoStep === 3 && captureScreen('selfie', 'Por último, tu selfie de verificación', 'Mira a la cámara, con buena luz y sin gorra ni lentes de sol.', 'user', nextFromPhotos, () => setPhotoStep(2))}
 
     {step === 3 && (
       <div className="card p-5 mt-4 space-y-3">
