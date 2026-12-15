@@ -8,9 +8,9 @@ import { QR_PAYMENT_PLACES } from '@/lib/payment-details';
 export default function Checkout() {
   const [f, setF] = useState({ full_name: '', email: '', phone: '', postal_code: '', state: '', city: '', neighborhood: '', street: '', exterior: '', interior: '', notes: '', coupon: '' });
   const [paymentMethod, setPaymentMethod] = useState<'efectivo' | 'credito'>('efectivo');
-  const creditEligible = !!(summary && Number(summary.total) > 5000);
   const [msg, setMsg] = useState(''); const [loading, setLoading] = useState(false);
   const [summary, setSummary] = useState<any>(null); const [summaryLoading, setSummaryLoading] = useState(true); const [cartEmpty, setCartEmpty] = useState(false);
+  const creditEligible = !!(summary && Number(summary.total) > 5000);
   const set = (k: string) => (e: any) => setF({ ...f, [k]: e.target.value });
   async function loadSummary(couponCode: string) {
     const items = getCart();
