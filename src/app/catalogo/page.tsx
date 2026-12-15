@@ -24,6 +24,12 @@ export default async function Catalogo({ searchParams }: { searchParams: { q?: s
     </form>
     <p className="text-sm text-gray-600 mt-4">{(data ?? []).length} productos disponibles</p>
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-3">{(data ?? []).map(p => <ProductCard key={p.id} p={p as any} />)}</div>
-    {!(data ?? []).length && <p className="mt-8 text-gray-600">No encontramos productos con esos filtros.</p>}
+    {!(data ?? []).length && (searchParams.categoria && !searchParams.q ? (
+      <div className="card p-8 mt-8 text-center">
+        <p className="text-4xl">📦</p>
+        <p className="font-black text-lg mt-2">Todos los productos de esta categoría se agotaron.</p>
+        <p className="text-gray-600 mt-1">Es probable que no regresen hasta la próxima liquidación de temporada.</p>
+      </div>
+    ) : <p className="mt-8 text-gray-600">No encontramos productos con esos filtros.</p>)}
   </main>);
 }
