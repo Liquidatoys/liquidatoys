@@ -7,7 +7,8 @@ import { QR_PAYMENT_PLACES } from '@/lib/payment-details';
 
 export default function Checkout() {
   const [f, setF] = useState({ full_name: '', email: '', phone: '', postal_code: '', state: '', city: '', neighborhood: '', street: '', exterior: '', interior: '', notes: '', coupon: '' });
-  const [paymentMethod, setPaymentMethod] = useState<'efectivo'>('efectivo');
+  const [paymentMethod, setPaymentMethod] = useState<'efectivo' | 'credito'>('efectivo');
+  const creditEligible = !!(summary && Number(summary.total) > 5000);
   const [msg, setMsg] = useState(''); const [loading, setLoading] = useState(false);
   const [summary, setSummary] = useState<any>(null); const [summaryLoading, setSummaryLoading] = useState(true); const [cartEmpty, setCartEmpty] = useState(false);
   const set = (k: string) => (e: any) => setF({ ...f, [k]: e.target.value });
@@ -26,6 +27,12 @@ export default function Checkout() {
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setLoading(true); setMsg('');
     const items = getCart(); if (!items.length) { setMsg('Tu carrito está vacío.'); setLoading(false); return; }
+    if (paymentMethod === 'credito') {
+      if (!creditEligible) { setMsg('El Crédito Liquidatoys solo está disponible para compras mayores a $5,000.'); setLoading(false); return; }
+      try { sessionStorage.setItem('lq_credit_checkout', JSON.stringify({ ...f })); } catch {}
+      window.location.href = '/credito';
+      return;
+    }
     const res = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...f, items, coupon: f.coupon || null, payment_method: paymentMethod }) });
     const j = await res.json(); setLoading(false);
     if (!res.ok) { setMsg(j.error ?? 'No se pudo crear el pedido'); return; }
@@ -79,10 +86,21 @@ export default function Checkout() {
               )}
             </span>
           </label>
+          {creditEligible ? (
+            <label className={`flex gap-3 p-3 rounded-xl border-2 cursor-pointer ${paymentMethod === 'credito' ? 'border-[#D92332] bg-red-50' : 'border-gray-200 bg-white'}`}>
+              <input type="radio" name="payment_method" checked={paymentMethod === 'credito'} onChange={() => setPaymentMethod('credito')} className="mt-1" />
+              <span><b>💳 Crédito Liquidatoys</b><br /><span className="text-sm text-gray-600">Compra en hasta 6 meses sin tarjeta de crédito.</span><br /><span className="text-sm text-gray-600">(Solo disponible para compras mayores a $5,000)</span></span>
+            </label>
+          ) : (
+            <div className="flex gap-3 p-3 rounded-xl border-2 border-gray-200 bg-gray-100 opacity-60 cursor-not-allowed">
+              <input type="radio" name="payment_method" disabled className="mt-1" />
+              <span><b className="text-gray-500">💳 Crédito Liquidatoys</b><br /><span className="text-sm text-gray-500">Compra en hasta 6 meses sin tarjeta de crédito.</span><br /><span className="text-sm text-gray-500">(Solo disponible para compras mayores a $5,000)</span></span>
+            </div>
+          )}
         </div>
       </div>
       {msg && <p className="bg-red-100 text-red-800 p-3 rounded-xl">{msg}</p>}
-      <button disabled={loading} className="btn-primary">{loading ? 'Creando pedido…' : 'Confirmar pedido y ver código de pago'}</button>
+      <button disabled={loading} className="btn-primary">{loading ? 'Creando pedido…' : paymentMethod === 'credito' ? 'Solicitar Crédito Liquidatoys' : 'Confirmar pedido y ver código de pago'}</button>
       <p className="text-xs text-gray-500">Tu pago puede tardar hasta 15min en verse reflejado</p>
     </form></main>);
 }
