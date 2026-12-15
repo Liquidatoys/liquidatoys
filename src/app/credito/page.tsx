@@ -113,7 +113,6 @@ export default function Credito() {
   return (<main className="max-w-2xl mx-auto px-4 py-6">
     <h1 className="text-2xl font-black">💳 Crédito Liquidatoys</h1>
     <p className="text-sm text-gray-600 mt-1">Compra en hasta 6 meses sin tarjeta de crédito. Solo disponible para compras mayores a $5,000.</p>
-    {summary && <p className="mt-2 text-sm bg-red-50 border border-red-200 rounded-xl p-3">Total de tu compra: <b>{fmtMXN(total)}</b> · Enganche (10%): <b>{fmtMXN(enganche)}</b></p>}
     {msg && <p className="bg-red-100 text-red-800 p-3 rounded-xl mt-3">{msg}</p>}
 
     {step === 1 && (
