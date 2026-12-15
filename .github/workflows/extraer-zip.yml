@@ -1,0 +1,39 @@
+name: Extraer ZIP de produccion
+on:
+  push:
+    paths:
+      - 'liquidatoys-production.zip'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extraer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extraer ZIP sobre la raiz
+        run: |
+          set -euo pipefail
+          test -f liquidatoys-production.zip
+          rm -rf /tmp/extraido
+          mkdir -p /tmp/extraido
+          unzip -o liquidatoys-production.zip -d /tmp/extraido
+          SRC=/tmp/extraido
+          if [ -d /tmp/extraido/liquidatoys-production ]; then
+            SRC=/tmp/extraido/liquidatoys-production
+          fi
+          rsync -a --exclude '.git/' --exclude '.github/' --exclude '.env.local' --exclude 'liquidatoys-production.zip' --exclude '__MACOSX/' --exclude '.DS_Store' "$SRC"/ ./
+          rm -f liquidatoys-production.zip .env.local
+      - name: Publicar cambios
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then
+            echo "Sin cambios"
+            exit 0
+          fi
+          git commit -m "Actualiza liquidatoys: quitar cuadro total/enganche en credito"
+          git push
