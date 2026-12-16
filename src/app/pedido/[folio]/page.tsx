@@ -1,9 +1,9 @@
-import { supabaseServer, supabaseAdmin } from '@/lib/supabase-server';
+import { supabaseAdmin } from '@/lib/supabase-server';
 import { fmtMXN } from '@/lib/money';
 import CopyText from '@/components/CopyText';
 import { TRANSFER_BANK, TRANSFER_CLABE, CASH_ACCOUNT, CASH_ACCOUNT_NAME, CASH_PLACES, QR_PAYMENT_LEGEND, QR_PAYMENT_IMAGE, QR_PAYMENT_PLACES } from '@/lib/payment-details';
 export default async function Pedido({ params, searchParams }: { params: { folio: string }; searchParams: { email?: string } }) {
-  const db = supabaseServer();
+  const db = supabaseAdmin();
   const { data: o } = await db.from('orders').select('*,order_items(*),shipments(*)').eq('folio', params.folio).single();
   if (!o || (searchParams.email && o.customer_email.toLowerCase() !== searchParams.email.toLowerCase())) {
     return (<main className="max-w-xl mx-auto px-4 py-10"><h1 className="text-xl font-black">Pedido no encontrado</h1><p>Verifica el folio y el correo usado en la compra, o usa /rastreo.</p></main>);
