@@ -49,6 +49,8 @@ export default function Carrito() {
         <input type="number" min={1} max={r.stock} value={r.quantity} onChange={e => { setQty(r.product_id, Number(e.target.value)); load(); }} className="input w-20" />
         <button onClick={() => { removeFromCart(r.product_id); load(); }} className="text-red-600 font-bold">Eliminar</button></div>)}
       <div className="flex gap-2 mt-4"><input value={coupon} onChange={e => setCoupon(e.target.value.toUpperCase())} placeholder="Cupón (ej. LIQUIDA10)" className="input flex-1" /><button onClick={load} className="btn-orange">Aplicar</button></div>
+      {totals?.coupon_code && <p className="text-green-700 font-bold mt-2">✅ Cupón aplicado, el descuento se verá reflejado al momento de pagar.</p>}
+      {coupon.trim().length >= 4 && totals && !totals.coupon_code && <p className="text-red-600 font-bold mt-2">Ese cupón no es válido.</p>}
       {totals && <div className="card p-5 mt-4 space-y-1">
         <p className="flex justify-between"><span>Subtotal</span><b>{fmtMXN(totals.subtotal)}</b></p>
         {totals.product_discount > 0 && <p className="flex justify-between text-green-700"><span>Ahorro vs. precio anterior (ya aplicado)</span><b>{fmtMXN(totals.product_discount)}</b></p>}

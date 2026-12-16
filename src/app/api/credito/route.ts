@@ -18,6 +18,38 @@ export async function POST(req: Request) {
     for (const k of required) if (!get(k)) return NextResponse.json({ error: `Falta ${k}` }, { status: 400 });
     if (!/^\d{5}$/.test(get('postal_code'))) return NextResponse.json({ error: 'CP inválido' }, { status: 400 });
     if (get('bureau_authorized') !== 'true') return NextResponse.json({ error: 'Falta autorizar la consulta al Buró de Crédito.' }, { status: 400 });
+    if (get('mode') === 'directo') {
+      // Solicitud sin carrito (botón «Solicita tu crédito»): solo se guarda
+      // la solicitud aprobada por $25,400, sin crear pedido.
+      const db = supabaseAdmin();
+      const folio = `SOL-${new Date().toISOString().slice(0, 7).replace('-', '')}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const paths: Record<string, string | null> = { id_front: null, id_back: null, selfie: null };
+      for (const key of Object.keys(paths)) {
+        const file = fd.get(key) as File | null;
+        if (!file || file.size === 0) continue;
+        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+        const path = `${folio}/${key}.${ext}`;
+        let { error: upErr } = await db.storage.from('credit-applications').upload(path, file, { contentType: file.type || 'image/jpeg', upsert: true });
+        if (upErr && /not found|bucket/i.test(upErr.message)) {
+          await db.storage.createBucket('credit-applications', { public: false });
+          ({ error: upErr } = await db.storage.from('credit-applications').upload(path, file, { contentType: file.type || 'image/jpeg', upsert: true }));
+        }
+        if (!upErr) paths[key] = path;
+      }
+      await db.from('credit_applications').insert({
+        order_id: null, folio,
+        first_name: get('first_name'), last_name: get('last_name'), birth_date: get('birth_date'),
+        phone: get('phone'), email: get('email'), street: get('street'), exterior: get('exterior'),
+        interior: get('interior') || null, neighborhood: get('neighborhood'), postal_code: get('postal_code'),
+        state: get('state'), city: get('city') || null, schooling: get('schooling'), occupation: get('occupation'),
+        monthly_income: Number(get('monthly_income')),
+        id_front_path: paths.id_front, id_back_path: paths.id_back, selfie_path: paths.selfie,
+        bureau_authorized: true, status: 'aprobado',
+        total: 25400, down_payment: 0, financed_amount: 0,
+        frequency: null, payments_count: null, payment_amount: null,
+      });
+      return NextResponse.json({ folio, approved_amount: 25400 });
+    }
     const frequency = get('frequency');
     const count = Number(get('payments_count'));
     if (!RANGES[frequency] || count < RANGES[frequency][0] || count > RANGES[frequency][1]) {

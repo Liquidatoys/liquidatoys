@@ -20,11 +20,14 @@ export default function Credito() {
   const [bureau, setBureau] = useState(false);
   const [progress, setProgress] = useState(0);
   const [coupon, setCoupon] = useState('');
+  const [directo, setDirecto] = useState(false);
+  const [directSent, setDirectSent] = useState(false);
   const [frequency, setFrequency] = useState<Frequency>('meses');
   const [count, setCount] = useState(3);
   const set = (k: string) => (e: any) => setD({ ...d, [k]: e.target.value });
 
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('directo') === '1') setDirecto(true);
     let savedCoupon = '';
     try {
       const raw = sessionStorage.getItem('lq_credit_checkout');
@@ -79,6 +82,20 @@ export default function Credito() {
     if (!files.selfie) { setMsg('Falta tu selfie de verificación.'); return; }
     setMsg(''); setStep(3);
   }
+  async function submitDirect() {
+    if (directSent) return;
+    setDirectSent(true);
+    const fd = new FormData();
+    Object.entries(d).forEach(([k, v]) => fd.append(k, v));
+    fd.append('bureau_authorized', String(bureau));
+    fd.append('mode', 'directo');
+    if (files.id_front) fd.append('id_front', files.id_front);
+    if (files.id_back) fd.append('id_back', files.id_back);
+    if (files.selfie) fd.append('selfie', files.selfie);
+    try { await fetch('/api/credito', { method: 'POST', body: fd }); } catch {}
+  }
+  useEffect(() => { if (directo && step === 5) submitDirect(); }, [directo, step]);
+
   async function finish() {
     setLoading(true); setMsg('');
     const items = getCart();
@@ -118,7 +135,7 @@ export default function Credito() {
 
   return (<main className="max-w-2xl mx-auto px-4 py-6">
     <h1 className="text-2xl font-black">💳 Crédito Liquidatoys</h1>
-    <p className="text-sm text-gray-600 mt-1">Compra en hasta 6 meses sin tarjeta de crédito. Solo disponible para compras mayores a $5,000.</p>
+    <p className="text-sm text-gray-600 mt-1">{directo ? 'Solicita tu crédito y descubre si aplicas, sin armar tu carrito. Compra en hasta 6 meses sin tarjeta de crédito.' : 'Compra en hasta 6 meses sin tarjeta de crédito. Solo disponible para compras mayores a $5,000.'}</p>
     {msg && <p className="bg-red-100 text-red-800 p-3 rounded-xl mt-3">{msg}</p>}
 
     {step === 1 && (
@@ -198,8 +215,15 @@ export default function Credito() {
       <div className="card p-8 mt-4 text-center space-y-4">
         <p className="text-5xl">🎉</p>
         <p className="font-black text-2xl text-green-700">¡Crédito aprobado!</p>
-        <p className="text-sm text-gray-600">Tu Crédito Liquidatoys fue aprobado. Ahora elige tus plazos y paga tu enganche para procesar tu compra.</p>
-        <button onClick={() => setStep(6)} className="btn-primary">Finalizar compra</button>
+        <p className="text-sm text-gray-600">Monto aprobado</p>
+        <p className="font-black text-4xl text-[#D92332] -mt-3">$25,400</p>
+        {directo ? (<>
+          <p className="text-sm text-gray-600">Ya tienes tu Crédito Liquidatoys aprobado. Elige tus productos, agrégalos al carrito y al pagar selecciona Crédito Liquidatoys.</p>
+          <Link href="/catalogo" className="btn-primary block">Ver productos</Link>
+        </>) : (<>
+          <p className="text-sm text-gray-600">Tu Crédito Liquidatoys fue aprobado. Ahora elige tus plazos y paga tu enganche para procesar tu compra.</p>
+          <button onClick={() => setStep(6)} className="btn-primary">Finalizar compra</button>
+        </>)}
       </div>
     )}
 

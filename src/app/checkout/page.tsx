@@ -69,7 +69,9 @@ export default function Checkout() {
         <label><span className="label">Núm. interior</span><input className="input" value={f.interior} onChange={set('interior')} /></label>
       </div>
       <label><span className="label">Referencias de entrega</span><textarea className="input" value={f.notes} onChange={set('notes')} /></label>
-      <label><span className="label">Cupón (opcional)</span><input className="input" value={f.coupon} onChange={set('coupon')} placeholder="LIQUIDA10" /></label>
+      <div><label><span className="label">Cupón (opcional)</span><input className="input" value={f.coupon} onChange={set('coupon')} placeholder="LIQUIDA10" /></label>
+      {summary?.coupon_code && <p className="text-green-700 font-bold mt-1">✅ Cupón aplicado, el descuento se verá reflejado al momento de pagar.</p>}
+      {f.coupon.trim().length >= 4 && summary && !summary.coupon_code && <p className="text-red-600 font-bold mt-1">Ese cupón no es válido.</p>}</div>
       <div>
         <span className="label">Método de pago *</span>
         <div className="space-y-2 mt-1">
