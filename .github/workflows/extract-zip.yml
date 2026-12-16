@@ -28,7 +28,7 @@ jobs:
           echo "Origen: $SRC"
           rsync -a --exclude='.env.local' --exclude='.git/' "$SRC"/ ./
           rm -f liquidatoys-production.zip .env.local .github/workflows/extract-zip.yml
-          find . -path ./.git -prune -o -name '.env.local' -type f -print -delete
+          find . -name '.env.local' -not -path './.git/*' -type f -print -delete
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
