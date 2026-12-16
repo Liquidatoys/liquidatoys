@@ -219,7 +219,7 @@ export default function Credito() {
         <p className="font-black text-4xl text-[#D92332] -mt-3">$25,400</p>
         {directo ? (<>
           <p className="text-sm text-gray-600">Ya tienes tu Crédito Liquidatoys aprobado. Elige tus productos, agrégalos al carrito y al pagar selecciona Crédito Liquidatoys.</p>
-          <Link href="/catalogo" className="btn-primary block">Ver productos</Link>
+          <Link href="/catalogo" className="btn-primary block">Seguir comprando</Link>
         </>) : (<>
           <p className="text-sm text-gray-600">Tu Crédito Liquidatoys fue aprobado. Ahora elige tus plazos y paga tu enganche para procesar tu compra.</p>
           <button onClick={() => setStep(6)} className="btn-primary">Finalizar compra</button>
