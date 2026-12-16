@@ -14,7 +14,7 @@ export default async function Producto({ params }: { params: { id: string } }) {
       <Gallery images={(p.product_images ?? []).map((im: any) => im.image_url)} name={p.name} />
       <div>
         <h1 className="text-3xl font-black mt-2">{p.name}</h1>
-        <p className="text-gray-500">{p.categories?.name}</p>
+        <p className="text-gray-500">{(p.categories as any)?.name}</p>
         {off > 0 && <p className="mt-3"><span className="badge-off">-{off}% de descuento</span> <span className="line-through text-gray-400 ml-2">{fmtMXN(Number(p.compare_at_price))}</span></p>}
         <p className="text-4xl font-black text-[#D92332] mt-2">{fmtMXN(Number(p.price))}</p>
         <p className="mt-2 text-sm">{p.stock > 0 ? `✅ Disponible: ${p.stock} unidades` : '❌ Agotado'}</p>
