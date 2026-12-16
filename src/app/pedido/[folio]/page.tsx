@@ -51,7 +51,7 @@ export default async function Pedido({ params, searchParams }: { params: { folio
       <div className="bg-yellow-100 p-4 rounded-xl mt-4">
         <p className="font-black text-lg">Crédito Liquidatoys aprobado 🎉</p>
         <p className="text-sm mt-1">Total de tu compra: <b>{fmtMXN(Number(credit.total))}</b><br />
-        Enganche (10%): <b>{fmtMXN(Number(credit.down_payment))}</b><br />
+        Enganche: <b>{fmtMXN(Number(credit.down_payment))}</b><br />
         A financiar: <b>{fmtMXN(Number(credit.financed_amount))}</b> en <b>{credit.payments_count} pagos {credit.frequency === 'semanas' ? 'semanales' : credit.frequency === 'quincenas' ? 'quincenales' : 'mensuales'}</b> de <b>{fmtMXN(Number(credit.payment_amount))}</b>.</p>
         {o.payment_status === 'pending' && (<>
           <p className="font-black text-lg mt-3">Enganche a pagar: {fmtMXN(Number(credit.down_payment))}</p>

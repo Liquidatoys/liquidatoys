@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-server';
 import { priceCart } from '@/lib/cart-totals';
+import { creditDownPayment } from '@/lib/credit-coupon';
 
 // POST /api/credito — solicitud de Crédito Liquidatoys (multipart).
 // Solo compras mayores a $5,000. Enganche 10%, resto a semanas/quincenas/meses
@@ -24,9 +25,9 @@ export async function POST(req: Request) {
     }
     const items = JSON.parse(get('items') || '[]');
     if (!Array.isArray(items) || !items.length) return NextResponse.json({ error: 'Carrito vacío' }, { status: 400 });
-    const totals = await priceCart(items, null); // lanza error si falta stock
+    const totals = await priceCart(items, get('coupon') || null); // lanza error si falta stock
     if (totals.total <= 5000) return NextResponse.json({ error: 'El Crédito Liquidatoys solo está disponible para compras mayores a $5,000.' }, { status: 400 });
-    const downPayment = Math.round(totals.total * 0.10 * 100) / 100;
+    const { downPayment } = creditDownPayment(totals.total, totals.items, get('coupon'));
     const financed = Math.round((totals.total - downPayment) * 100) / 100;
     const paymentAmount = Math.round((financed / count) * 100) / 100;
 

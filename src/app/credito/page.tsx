@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { getCart, clearCart } from '@/lib/cart';
 import { fmtMXN } from '@/lib/money';
+import { creditDownPayment } from '@/lib/credit-coupon';
 
 type Frequency = 'semanas' | 'quincenas' | 'meses';
 const RANGES: Record<Frequency, [number, number]> = { semanas: [4, 26], quincenas: [2, 12], meses: [1, 6] };
@@ -18,15 +19,19 @@ export default function Credito() {
   const [files, setFiles] = useState<{ id_front: File | null; id_back: File | null; selfie: File | null }>({ id_front: null, id_back: null, selfie: null });
   const [bureau, setBureau] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [coupon, setCoupon] = useState('');
   const [frequency, setFrequency] = useState<Frequency>('meses');
   const [count, setCount] = useState(3);
   const set = (k: string) => (e: any) => setD({ ...d, [k]: e.target.value });
 
   useEffect(() => {
+    let savedCoupon = '';
     try {
       const raw = sessionStorage.getItem('lq_credit_checkout');
       if (raw) {
         const c = JSON.parse(raw);
+        savedCoupon = String(c.coupon ?? '').trim();
+        if (savedCoupon) setCoupon(savedCoupon);
         const parts = String(c.full_name ?? '').trim().split(/\s+/);
         setD(prev => ({
           ...prev,
@@ -40,7 +45,7 @@ export default function Credito() {
     (async () => {
       const items = getCart();
       if (!items.length) return;
-      const res = await fetch('/api/checkout/quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items, coupon: null }) });
+      const res = await fetch('/api/checkout/quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items, coupon: savedCoupon || null }) });
       const j = await res.json(); if (res.ok) setSummary(j.totals);
     })();
   }, []);
@@ -58,7 +63,7 @@ export default function Credito() {
   }, [step]);
 
   const total = Number(summary?.total ?? 0);
-  const enganche = Math.round(total * 0.10 * 100) / 100;
+  const { downPayment: enganche, eligibleUnits, couponApplied } = creditDownPayment(total, summary?.items ?? [], coupon);
   const financed = Math.round((total - enganche) * 100) / 100;
   const payment = count > 0 ? Math.round((financed / count) * 100) / 100 : 0;
 
@@ -83,6 +88,7 @@ export default function Credito() {
     fd.append('frequency', frequency);
     fd.append('payments_count', String(count));
     fd.append('items', JSON.stringify(items));
+    fd.append('coupon', coupon);
     if (files.id_front) fd.append('id_front', files.id_front);
     if (files.id_back) fd.append('id_back', files.id_back);
     if (files.selfie) fd.append('selfie', files.selfie);
@@ -202,7 +208,8 @@ export default function Credito() {
         <p className="font-black text-lg">Elige tus plazos</p>
         <div className="bg-red-50 border border-red-200 rounded-xl p-3 space-y-1">
           <p className="flex justify-between"><span>Total de tu compra</span><b>{fmtMXN(total)}</b></p>
-          <p className="flex justify-between"><span>Enganche (10%)</span><b>{fmtMXN(enganche)}</b></p>
+          <p className="flex justify-between"><span>Enganche{couponApplied ? ' (cupón ENG250)' : ' (10%)'}</span><b>{fmtMXN(enganche)}</b></p>
+          {couponApplied && <p className="text-sm text-green-700">🎟️ Cupón ENG250 aplicado: enganche de $250 por cada producto mayor a $5,000 ({eligibleUnits} en tu compra).</p>}
           <p className="flex justify-between"><span>A financiar</span><b>{fmtMXN(financed)}</b></p>
         </div>
         <div>

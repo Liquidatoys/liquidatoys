@@ -38,7 +38,11 @@ export async function priceCart(items: CartInputItem[], couponCode?: string | nu
   const subtotal = priced.reduce((s, i) => s + i.line_total, 0);
   const product_discount = priced.reduce((s, i) => s + i.line_discount, 0);
   let coupon_discount = 0; let coupon_code: string | null = null;
-  if (couponCode) {
+  if (couponCode && couponCode.toUpperCase().trim() === 'ENG250') {
+    // Cupón de crédito: no descuenta el total, baja el enganche a $250
+    // por producto mayor a $5,000 (ver lib/credit-coupon.ts).
+    coupon_code = 'ENG250';
+  } else if (couponCode) {
     const { data: c } = await db.from('coupons').select('*').eq('code', couponCode.toUpperCase().trim()).eq('is_active', true).single();
     if (c && (!c.valid_from || new Date(c.valid_from) <= new Date()) && (!c.valid_until || new Date(c.valid_until) >= new Date()) && subtotal >= Number(c.min_purchase ?? 0)) {
       coupon_code = c.code;
