@@ -5,10 +5,10 @@ import { creditDownPayment } from '@/lib/credit-coupon';
 
 // POST /api/credito — solicitud de Crédito Liquidatoys (multipart).
 // Solo compras mayores a $5,000. Enganche 10%, resto a semanas/quincenas/meses
-// (mínimo 1 mes, máximo 6 meses). Por ahora todas las solicitudes quedan
+// (mínimo 1 mes, máximo 12 meses). Por ahora todas las solicitudes quedan
 // aprobadas mientras se afinan los detalles del crédito; no hay consulta
 // real al Buró todavía. Identificación y selfie van a un bucket PRIVADO.
-const RANGES: Record<string, [number, number]> = { semanas: [4, 26], quincenas: [2, 12], meses: [1, 6] };
+const RANGES: Record<string, [number, number]> = { semanas: [4, 52], quincenas: [2, 24], meses: [1, 12] };
 
 export async function POST(req: Request) {
   try {
@@ -53,7 +53,7 @@ export async function POST(req: Request) {
     const frequency = get('frequency');
     const count = Number(get('payments_count'));
     if (!RANGES[frequency] || count < RANGES[frequency][0] || count > RANGES[frequency][1]) {
-      return NextResponse.json({ error: 'Plazo no válido: mínimo 1 mes y máximo 6 meses.' }, { status: 400 });
+      return NextResponse.json({ error: 'Plazo no válido: mínimo 1 mes y máximo 12 meses.' }, { status: 400 });
     }
     const items = JSON.parse(get('items') || '[]');
     if (!Array.isArray(items) || !items.length) return NextResponse.json({ error: 'Carrito vacío' }, { status: 400 });

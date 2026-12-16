@@ -91,12 +91,12 @@ export default function Checkout() {
           {creditEligible ? (
             <label className={`flex gap-3 p-3 rounded-xl border-2 cursor-pointer ${paymentMethod === 'credito' ? 'border-[#D92332] bg-red-50' : 'border-gray-200 bg-white'}`}>
               <input type="radio" name="payment_method" checked={paymentMethod === 'credito'} onChange={() => setPaymentMethod('credito')} className="mt-1" />
-              <span><b>💳 Crédito Liquidatoys</b><br /><span className="text-sm text-gray-600">Compra en hasta 6 meses sin tarjeta de crédito.</span><br /><span className="text-sm text-gray-600">(Solo disponible para compras mayores a $5,000)</span></span>
+              <span><b>💳 Crédito Liquidatoys</b><br /><span className="text-sm text-gray-600">Compra en hasta 12 meses sin tarjeta de crédito.</span><br /><span className="text-sm text-gray-600">(Solo disponible para compras mayores a $5,000)</span></span>
             </label>
           ) : (
             <div className="flex gap-3 p-3 rounded-xl border-2 border-gray-200 bg-gray-100 opacity-60 cursor-not-allowed">
               <input type="radio" name="payment_method" disabled className="mt-1" />
-              <span><b className="text-gray-500">💳 Crédito Liquidatoys</b><br /><span className="text-sm text-gray-500">Compra en hasta 6 meses sin tarjeta de crédito.</span><br /><span className="text-sm text-gray-500">(Solo disponible para compras mayores a $5,000)</span></span>
+              <span><b className="text-gray-500">💳 Crédito Liquidatoys</b><br /><span className="text-sm text-gray-500">Compra en hasta 12 meses sin tarjeta de crédito.</span><br /><span className="text-sm text-gray-500">(Solo disponible para compras mayores a $5,000)</span></span>
             </div>
           )}
         </div>

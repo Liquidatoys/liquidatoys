@@ -6,7 +6,7 @@ import { fmtMXN } from '@/lib/money';
 import { creditDownPayment } from '@/lib/credit-coupon';
 
 type Frequency = 'semanas' | 'quincenas' | 'meses';
-const RANGES: Record<Frequency, [number, number]> = { semanas: [4, 26], quincenas: [2, 12], meses: [1, 6] };
+const RANGES: Record<Frequency, [number, number]> = { semanas: [4, 52], quincenas: [2, 24], meses: [1, 12] };
 const FREQ_LABEL: Record<Frequency, string> = { semanas: 'Semanas', quincenas: 'Quincenas', meses: 'Meses' };
 
 export default function Credito() {
@@ -66,7 +66,7 @@ export default function Credito() {
   }, [step]);
 
   const total = Number(summary?.total ?? 0);
-  const { downPayment: enganche, eligibleUnits, couponApplied } = creditDownPayment(total, summary?.items ?? [], coupon);
+  const { downPayment: enganche, eligibleUnits, couponApplied, ps5Promo } = creditDownPayment(total, summary?.items ?? [], coupon);
   const financed = Math.round((total - enganche) * 100) / 100;
   const payment = count > 0 ? Math.round((financed / count) * 100) / 100 : 0;
 
@@ -135,7 +135,7 @@ export default function Credito() {
 
   return (<main className="max-w-2xl mx-auto px-4 py-6">
     <h1 className="text-2xl font-black">💳 Crédito Liquidatoys</h1>
-    <p className="text-sm text-gray-600 mt-1">{directo ? 'Solicita tu crédito y descubre si aplicas, sin armar tu carrito. Compra en hasta 6 meses sin tarjeta de crédito.' : 'Compra en hasta 6 meses sin tarjeta de crédito. Solo disponible para compras mayores a $5,000.'}</p>
+    <p className="text-sm text-gray-600 mt-1">{directo ? 'Solicita tu crédito y descubre si aplicas, sin armar tu carrito. Compra en hasta 12 meses sin tarjeta de crédito.' : 'Compra en hasta 12 meses sin tarjeta de crédito. Solo disponible para compras mayores a $5,000.'}</p>
     {msg && <p className="bg-red-100 text-red-800 p-3 rounded-xl mt-3">{msg}</p>}
 
     {step === 1 && (
@@ -232,8 +232,9 @@ export default function Credito() {
         <p className="font-black text-lg">Elige tus plazos</p>
         <div className="bg-red-50 border border-red-200 rounded-xl p-3 space-y-1">
           <p className="flex justify-between"><span>Total de tu compra</span><b>{fmtMXN(total)}</b></p>
-          <p className="flex justify-between"><span>Enganche{couponApplied ? ' (cupón ENG250)' : ' (10%)'}</span><b>{fmtMXN(enganche)}</b></p>
-          {couponApplied && <p className="text-sm text-green-700">🎟️ Cupón ENG250 aplicado: enganche de $250 por cada producto mayor a $5,000 ({eligibleUnits} en tu compra).</p>}
+          <p className="flex justify-between"><span>Pago inicial{ps5Promo ? ' (promo PS5)' : couponApplied ? ' (cupón ENG250)' : ' (10%)'}</span><b>{fmtMXN(enganche)}</b></p>
+          {ps5Promo && <p className="text-sm text-green-700">🎮 Promo PS5: pago inicial de solo $250 por cada producto de tu carrito.</p>}
+          {!ps5Promo && couponApplied && <p className="text-sm text-green-700">🎟️ Cupón ENG250 aplicado: enganche de $250 por cada producto mayor a $5,000 ({eligibleUnits} en tu compra).</p>}
           <p className="flex justify-between"><span>A financiar</span><b>{fmtMXN(financed)}</b></p>
         </div>
         <div>
@@ -252,7 +253,7 @@ export default function Credito() {
             ))}
           </select>
         </label>
-        <p className="text-sm text-gray-600">Mínimo 1 mes y máximo 6 meses.</p>
+        <p className="text-sm text-gray-600">Mínimo 1 mes y máximo 12 meses.</p>
         <div className="bg-yellow-100 rounded-xl p-4 text-center">
           <p className="text-sm">Pagarías</p>
           <p className="font-black text-3xl">{fmtMXN(payment)}</p>
